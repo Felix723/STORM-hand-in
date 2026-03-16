@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewModels="clr-namespace:Csharp.ViewModels;assembly=Csharp"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:DataType="viewModels:MainWindowViewModel"
+        x:Class="UI.Views.MainWindow"
+        Title="GetStartedApp">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <viewModels:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="1*"/>
+            <RowDefinition Height="1*"/>
+        </Grid.RowDefinitions>
+        <Label Grid.Row="0">Operation count pop up</Label>
+        <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Button Grid.Column="0" Grid.Row="1" HorizontalAlignment="Center" Command="{Binding ButtonCommand}">Click me!</Button>
+        <TextBox
+            Background="AntiqueWhite"
+            Grid.Row="1"
+            Grid.Column="1"
+            >
+        </TextBox>
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Operations.Count}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        
+        <DataGrid Grid.Row="1" 
+                  Grid.Column="1"
+                  ItemsSource="{Binding Operations}" 
+                  AutoGenerateColumns="True" 
+                  Margin="39,47,74,66" />
+    </Grid>
+
+</Window>
