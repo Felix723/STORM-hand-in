@@ -8,36 +8,22 @@ using Csharp.Interfaces;
 using Csharp.Services;
 
 namespace Csharp.ViewModels;
+
 public partial class MainWindowViewModel : ViewModelBase // I ObservableObject
 {
-    public string Greeting { get; } = "Welcome to Avalonia!";
-    private readonly IOperationService _service;
+    public string AppName { get; set; } = "";
+    public SideBarViewModel SideBarViewModel { get; } = new();
+    public AppTableViewModel AppTableViewModel { get; } = new();
+    
 
-    [ObservableProperty]
-    private ObservableCollection<string> _operations;
 
-    public ICommand ButtonCommand { get; set; }
-    public MainWindowViewModel(IOperationService service)
+    public MainWindowViewModel(IMainService s)
     {
-        _service = service;
-        LoadData();
-        ButtonCommand = new RelayCommand(() => MainButtonClick("MainButton"));
-
+        AppName = s.GetAppName();
     }
 
-    private void MainButtonClick(object sender)
-    {
-        Console.WriteLine($"I was clicked from ${sender.ToString()}"); 
-        var newOp = _service.AddOperation();
-        Operations.Add(newOp); // ViewModel owns the ObservableCollection
-    }
-
-    public MainWindowViewModel() : this(new Mock())
+    public MainWindowViewModel() : this(new MainMock())
     {
     }
-
-    private void LoadData()
-    {
-        Operations = new ObservableCollection<string>(_service.GetOperations());}
 
 }

@@ -23,6 +23,9 @@
         <Compile Update="App.axaml.cs">
             <DependentUpon>App.axaml</DependentUpon>
         </Compile>
+        <Compile Update="Controls\Header.axaml.cs">
+            <DependentUpon>MainWindow.axaml</DependentUpon>
+        </Compile>
         <Compile Update="Views\MainWindow.axaml.cs">
             <DependentUpon>MainWindow.axaml</DependentUpon>
         </Compile>

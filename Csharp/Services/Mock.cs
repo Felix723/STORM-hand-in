@@ -29,4 +29,5 @@ public class Mock : IOperationService
     {
         GetOperations().ToList().ForEach(Console.WriteLine);
     }
+    
 }
