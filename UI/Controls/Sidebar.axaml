@@ -5,20 +5,67 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="UI.Controls.Sidebar"
              xmlns:vm="clr-namespace:Csharp.ViewModels;assembly=Csharp"
+             xmlns:ml="clr-namespace:Csharp.Models;assembly=Csharp"
              x:DataType="vm:SideBarViewModel"
              >
+        <!-- x:DataType="ml:SidebarItem" -->
+    
+    <Design.DataContext>
+        <vm:SideBarViewModel />
+    </Design.DataContext>    
     
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition />
             <RowDefinition />
         </Grid.RowDefinitions>
-        
-        <ListBox Grid.Row="0"
-                 ItemsSource="{Binding Path=MyItems}"
-                 SelectedItem="{Binding SelectedItem}">
-        </ListBox>
-        <!-- <Button Grid.Row="1">Appearance</Button> -->
+        <Rectangle Grid.Row="0" Grid.RowSpan="2"  Fill="AliceBlue"/>
+        <TreeView ItemsSource="{Binding Path=NavigationItems}">
+            <TreeView.DataTemplates>
+                <TreeDataTemplate x:DataType="ml:SidebarItem"
+                                  ItemsSource="{Binding Children}">
+                    <Button
+                        Content="{Binding Path=Title}"
+                        Command="{Binding ClickCommand}"
+                        />
+                </TreeDataTemplate>
+            </TreeView.DataTemplates>
+        </TreeView>
+        <!-- <ListBox Grid.Row="0"V -->
+        <!--          Width="240" -->
+        <!--          MinHeight="" -->
+        <!--          HorizontalAlignment="Left" -->
+        <!--          Margin="0 0 0 20" -->
+        <!--          SelectionMode="Multiple" -->
+        <!--          x:Name="KeyList" -->
+        <!--          ItemsSource="{Binding Path=NavigationItems.Items}" -->
+        <!--          SelectedItem="{Binding SelectedItem}"> -->
+        <!--             <ListBox.ItemTemplate> -->
+        <!--                 <DataTemplate> -->
+        <!--                     <Border Background="Aqua" -->
+        <!--                             CornerRadius="8" -->
+        <!--                             Padding="5" -->
+        <!--                             Margin="0,2"> -->
+        <!--                         <Expander> -->
+        <!--                             <Expander.Header> -->
+        <!--                                 <TextBlock Text="{Binding}" /> -->
+        <!--                             </Expander.Header> -->
+        <!--                             <Expander.Content> -->
+        <!--                                  -->
+        <!--                             </Expander.Content> -->
+        <!--                         </Expander> -->
+        <!--                     </Border> -->
+        <!--                 </DataTemplate> -->
+        <!--             </ListBox.ItemTemplate> -->
+        <!-- </ListBox> -->
+                        <!-- Command="{Binding Path=ClickCommand}" -->
+                        <!-- CommandParameter="{Binding}" -->
+        <Button Grid.Row="1"
+                VerticalAlignment="Bottom"
+                >Appearance</Button>
         
     </Grid>
 </UserControl>

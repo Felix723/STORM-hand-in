@@ -12,7 +12,7 @@
     <!--            FontWeight="Bold" -->
     <!--            HorizontalAlignment="Center" /> -->
     <!-- The above text block works -->
-    <DataGrid ItemsSource="{Binding Path=Processes}"
+    <DataGrid ItemsSource="{Binding Path=FilteredProcesses}"
               AutoGenerateColumns="False"
               Margin="39,47,74,66" >
         <DataGrid.Columns>
