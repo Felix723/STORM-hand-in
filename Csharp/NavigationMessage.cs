@@ -5,7 +5,8 @@ namespace Csharp;
 
 public class NavigationMessage : ValueChangedMessage<SidebarItem>
 {
-    public NavigationMessage(SidebarItem value) : base(value)
+    public NavigationMessage(SidebarItem item) : base(item)
     {
     }
+    
 }

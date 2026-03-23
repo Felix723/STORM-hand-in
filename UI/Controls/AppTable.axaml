@@ -8,16 +8,22 @@
              x:DataType="vm:AppTableViewModel"
              >
     
+    <Design.DataContext>
+        <vm:AppTableViewModel />
+    </Design.DataContext>    
+    
     <!-- <TextBlock Text="{Binding Processes.Count}" -->
     <!--            FontWeight="Bold" -->
     <!--            HorizontalAlignment="Center" /> -->
     <!-- The above text block works -->
-    <DataGrid ItemsSource="{Binding Path=FilteredProcesses}"
+    <DataGrid Grid.Row="0" ItemsSource="{Binding Path=FilteredProcesses}"
               AutoGenerateColumns="False"
               Margin="39,47,74,66" >
+        <!-- <TextBlock Text="{Binding Path=NavTitle}"/> -->
+        
         <DataGrid.Columns>
-            <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="100"/>
-            <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="150"/>
+            <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110"/>
+            <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="150" IsReadOnly="True"/>
             <DataGridTextColumn Header="Machine(s)" Binding="{Binding Machine}" Width="120"/>
             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
     
@@ -25,7 +31,7 @@
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
                         <Grid Margin="5">
-                            <ProgressBar Value="{Binding Progress}" Maximum="100" Height="20" />
+                            <ProgressBar Value="{Binding Progress}" Maximum="80" Height="20" />
                             <TextBlock Text="{Binding Progress, StringFormat={}{0}%}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>

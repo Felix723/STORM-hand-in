@@ -3,10 +3,19 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="UI.Controls.PageTitle">
+             x:Class="UI.Controls.PageTitle"
+             xmlns:vm="clr-namespace:Csharp.ViewModels;assembly=Csharp"
+             x:DataType="vm:AppTableViewModel"
+             >
+             <!-- x:DataType="vm:SideBarViewModel" -->
+    
+    
+    <Design.DataContext>
+        <vm:AppTableViewModel />
+    </Design.DataContext>    
     
     <TextBlock Margin="20 20 0 0"
-               FontSize="24">List</TextBlock>
-    
+               FontSize="24"
+               Text="{Binding NavTitle}"/>
     <!-- TODO make List dependend on selected item -->
 </UserControl>

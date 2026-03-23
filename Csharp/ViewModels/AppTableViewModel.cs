@@ -5,23 +5,28 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using Csharp.Implementations;
-using Csharp.Interfaces;
-using Csharp.Services;
 
 namespace Csharp.ViewModels;
 
-public partial class AppTableViewModel : ViewModelBase, IRecipient<NavigationMessage>
+public partial class AppTableViewModel : ViewModelReceiver, IRecipient<NavigationMessage>
 {
-
     private readonly List<WorkOrderMachine> _allProcesses;
     
-    [ObservableProperty] private string? _navTitle = "Update progress to a work order";
+    [ObservableProperty]
+    private string? _navTitle = "Home";
+    
     
     public ObservableCollection<WorkOrderMachine> FilteredProcesses { get; } = new();
+    
+    // private readonly IMessenger _messenger;
     
     public AppTableViewModel()
     {
         WeakReferenceMessenger.Default.Register(this);
+        
+        // _messenger = messenger;
+        // IsActive = true;  
+        
         // In line mocking without service
         _allProcesses = new List<WorkOrderMachine>
         {
@@ -36,8 +41,6 @@ public partial class AppTableViewModel : ViewModelBase, IRecipient<NavigationMes
         {
            FilteredProcesses.Add(workOrderMachine);
         }
-        Console.WriteLine("Constructed table");
-        
     }
 
     public void Receive(NavigationMessage message)
@@ -46,7 +49,14 @@ public partial class AppTableViewModel : ViewModelBase, IRecipient<NavigationMes
         NavTitle = selectedItem.Title;
         
         FilteredProcesses.Clear();
-        foreach (var workOrderMachine in _allProcesses.Where( p => p.WorkOrder == NavTitle || p.Machine == NavTitle) ) 
+        foreach (var workOrderMachine in _allProcesses.Where( p => p.WorkOrder == NavTitle || p.Machine == NavTitle || "Home" == NavTitle) ) 
                       FilteredProcesses.Add(workOrderMachine);
     }
+    // protected override void OnActivated()
+    // {
+    //     Messenger.Register<AppTableViewModel,NavigationMessage>(this, (recipient, message) => // Strongly typed recipient
+    //     {
+    //         recipient.NavTitle2 = message.Value.Title; // raises PropertyChanged automatically
+    //     });
+    // }
 }
