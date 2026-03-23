@@ -4,3 +4,7 @@
 /Csharp/bin
 /Csharp/obj
 
+/.vs/*
+
+/WpfUI/bin
+/WpfUI/obj
