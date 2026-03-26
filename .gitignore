@@ -8,3 +8,11 @@
 
 /WpfUI/bin
 /WpfUI/obj
+
+/Azure*/
+/Micro*/
+/Sys*/
+/Opc*/
+
+
+*.swp

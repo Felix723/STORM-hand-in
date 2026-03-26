@@ -3,11 +3,18 @@
         <OutputType>Library</OutputType>
         <TargetFramework>net8.0</TargetFramework>
         <Nullable>enable</Nullable>
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     </PropertyGroup>
 
     <ItemGroup>
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.1" />
-    </ItemGroup>
+		<PackageReference Include="Opcenter.Database" Version="1.0.0-beta02" />
+
+	</ItemGroup>
+	
+	<ItemGroup Condition="'$(Configuration)' == 'WpfUI'">
+		<PackageReference Include="Opcenter.Database" Version="1.0.0-beta02" />
+	</ItemGroup>
 
     <ItemGroup>
       <Folder Include="Assets\" />
