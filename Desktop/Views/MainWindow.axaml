@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="1200"
+        xmlns:controls="clr-namespace:Desktop.Controls"
+        xmlns:viewModel="clr-namespace:Logic;assembly=Logic"
+        x:Class="Desktop.Views.MainWindow"
+        Title="GetStartedApp"
+        x:DataType="viewModel:MainViewModel"><!-- x:Key="Category" -->
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <viewModel:MainViewModel/>
+    </Design.DataContext>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <controls:Header Grid.Row="0" Grid.Column="0" />
+        <controls:Sidebar
+            Grid.Row="1"
+            Grid.Column="0" 
+            DataContext="{Binding}" />
+        
+        <controls:PageTitle 
+            Grid.Row="0" 
+            Grid.Column="1" 
+            DataContext="{Binding }">
+            
+        </controls:PageTitle>
+        <controls:OperationsTable
+            Grid.Row="1"
+            Grid.Column="1"
+            DataContext="{Binding }">
+        </controls:OperationsTable>
+
+    </Grid>
+
+</Window>

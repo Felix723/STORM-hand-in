@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Desktop.Controls.OperationsTable"
+             xmlns:vm="clr-namespace:Logic;assembly=Logic"
+             x:DataType="vm:MainViewModel"
+             >
+    
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>    
+    
+    <!-- <TextBlock Text="{Binding Processes.Count}" -->
+    <!--            FontWeight="Bold" -->
+    <!--            HorizontalAlignment="Center" /> -->
+    <!-- The above text block works -->
+    <DataGrid Grid.Row="0" ItemsSource="{Binding Path=FilteredOperations}"
+              AutoGenerateColumns="False"
+              Margin="39,47,74,66" >
+        <!-- <TextBlock Text="{Binding Path=NavTitle}"/> -->
+        
+        <DataGrid.Columns>
+            <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110"/>
+            <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="150" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Machine(s)" Binding="{Binding Machine}" Width="120"/>
+            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
+            <DataGridTextColumn Header="Progress" Binding="{Binding Progress}"/>
+    
+            <!-- <DataGridTemplateColumn Header="Progress" Width="*"> -->
+            <!--     <DataGridTemplateColumn.CellTemplate> -->
+            <!--         <DataTemplate> -->
+            <!--             <Grid Margin="5"> -->
+            <!--                 <ProgressBar Value="{Binding Path=}" Maximum="80" Height="20" /> -->
+            <!--                 <TextBlock Text="{Binding Progress, StringFormat={}{0}%}" -->
+            <!--                            HorizontalAlignment="Center" VerticalAlignment="Center"/> -->
+            <!--             </Grid> -->
+            <!--         </DataTemplate> -->
+            <!--     </DataGridTemplateColumn.CellTemplate> -->
+            <!-- </DataGridTemplateColumn> -->
+        </DataGrid.Columns>
+    </DataGrid>
+</UserControl>

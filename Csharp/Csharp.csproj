@@ -15,8 +15,4 @@
 	<ItemGroup Condition="'$(Configuration)' == 'WpfUI'">
 		<PackageReference Include="Opcenter.Database" Version="1.0.0-beta02" />
 	</ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Assets\" />
-    </ItemGroup>
 </Project>

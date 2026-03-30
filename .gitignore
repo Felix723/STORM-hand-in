@@ -4,6 +4,11 @@
 /Csharp/bin
 /Csharp/obj
 
+*/bin/
+*/obj/
+/Windows/bin
+/Desktop/bin
+
 /.vs/*
 
 /WpfUI/bin
@@ -16,3 +21,4 @@
 
 
 *.swp
+
