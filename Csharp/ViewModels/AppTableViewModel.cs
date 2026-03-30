@@ -29,16 +29,13 @@ public partial class AppTableViewModel : ViewModelReceiver, IRecipient<Navigatio
         // IsActive = true;  
 
         // In line mocking without service
-        //_allProcesses = new List<WorkOrderMachine>
-        //{
-        //    new WorkOrderMachine { WorkOrder = "1001", Process = "Setup", Machine = "Carcass", Status = "Started", Progress = 20 },
-        //    new WorkOrderMachine { WorkOrder = "1001", Process = "Production", Machine = "Carcass", Status = "Pending", Progress = 0 },
-        //    new WorkOrderMachine { WorkOrder = "1001", Process = "Teardown", Machine = "Carcass", Status = "Pending", Progress = 0 },
-        //    new WorkOrderMachine { WorkOrder = "1002", Process = "Setup", Machine = "Tensil", Status = "Started", Progress = 60 },
-        //    new WorkOrderMachine { WorkOrder = "1002", Process = "Production", Machine = "Tensil", Status = "Pending", Progress = 0 },
-        //    new WorkOrderMachine { WorkOrder = "1002", Process = "Teardown", Machine = "Tensil", Status = "Pending", Progress = 0 }
-        //};
-        _allProcesses = DatabaseService.LoadData();
+        _allProcesses = new List<WorkOrderMachine>
+        {
+            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Setup", Machine = "Inner liner", Status = "", Progress = -1 },
+            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Running", Machine = "Inner liner", Status = "", Progress = -1 },
+            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Teardown", Machine = "Inner liner", Status = "", Progress = -1 },
+        };
+        // _allProcesses = DatabaseService.LoadData();
         foreach (var workOrderMachine in _allProcesses)
         {
            FilteredProcesses.Add(workOrderMachine);
