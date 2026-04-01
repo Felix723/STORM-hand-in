@@ -12,9 +12,10 @@
     <Design.DataContext>
         <vm:MainViewModel />
     </Design.DataContext>    
-    
-    <TextBlock Margin="20 20 0 0"
-               FontSize="24"
-               Text="{Binding FilteredTitle}"/>
-    <!-- TODO make List dependend on selected item -->
+    <Grid>
+        <Border BorderBrush="Gray" BorderThickness="0 0 0 0.5"/>
+        <TextBlock Margin="20 20 0 0"
+                   FontSize="24"
+                   Text="{Binding FilteredTitle}"/>
+    </Grid>
 </UserControl>

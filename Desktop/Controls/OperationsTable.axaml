@@ -12,14 +12,9 @@
         <vm:MainViewModel />
     </Design.DataContext>    
     
-    <!-- <TextBlock Text="{Binding Processes.Count}" -->
-    <!--            FontWeight="Bold" -->
-    <!--            HorizontalAlignment="Center" /> -->
-    <!-- The above text block works -->
     <DataGrid Grid.Row="0" ItemsSource="{Binding Path=FilteredOperations}"
               AutoGenerateColumns="False"
               Margin="39,47,74,66" >
-        <!-- <TextBlock Text="{Binding Path=NavTitle}"/> -->
         
         <DataGrid.Columns>
             <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110"/>

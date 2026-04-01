@@ -33,4 +33,13 @@
         <ProjectReference Include="..\Domain\Domain.csproj" />
         <ProjectReference Include="..\Infrastructure.Mock\Infrastructure.Mock.csproj" />
     </ItemGroup>
+
+    <ItemGroup>
+        <None Remove="Assets\Component3-Header.png" />
+        <AvaloniaResource Include="Assets\Component3-Header.png" />
+        <None Remove="Assets\Component7-Header.png" />
+        <AvaloniaResource Include="Assets\Component7-Header.png" />
+        <None Remove="Assets\Component8-Header.png" />
+        <AvaloniaResource Include="Assets\Component8-Header.png" />
+    </ItemGroup>
 </Project>

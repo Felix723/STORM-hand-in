@@ -16,8 +16,16 @@ public class MockDatabaseService : IDataService
                 Children =
                 {
                     new FilterTreeItem{ Title = "17517-PID-096 Rev.02-IdmRev-01-PB-01" },
-                    new FilterTreeItem {Title = "XXXXX-ABC-XXX Abc.XX-AbcDef-XX-AB-XX"}
-                }
+                    new FilterTreeItem
+                    {
+                        Title = "XXXXX-ABC-XXX Abc.XX-AbcDef-XX-AB-XX",
+                        Children =
+                        {
+                            new FilterTreeItem{ Title = "Fun" },
+                        }
+                    }
+                },
+                
             },
             new ()
             {

@@ -16,57 +16,75 @@
     
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="250"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition />
             <RowDefinition />
         </Grid.RowDefinitions>
-        <Rectangle Grid.Row="0" Grid.RowSpan="2"  Fill="AliceBlue"/>
-        <TreeView ItemsSource="{Binding Path=NavigationItems}">
-            <TreeView.DataTemplates>
-                <TreeDataTemplate x:DataType="implementations:FilterTreeItem"
-                                  ItemsSource="{Binding Children}">
+        
+        <Border 
+            Grid.RowSpan="2"
+            BorderBrush="{StaticResource BorderBrush}"
+            BorderThickness="0 0 0.5 0" 
+            Background="{StaticResource DirtBrush}"
+            Margin="0 0 0 0">
+            
+            <TreeView 
+                ItemsSource="{Binding Path=NavigationItems}"
+                Margin="0 10 0 10"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                >
+                <TreeView.DataTemplates>
+                    <TreeDataTemplate 
+                        x:DataType="implementations:FilterTreeItem"
+                        ItemsSource="{Binding Children}"
+                        >
                     <Button
-                        Content="{Binding Path=Title}"
                         Command="{Binding Path= Click}"
-                        />
-                </TreeDataTemplate>
-            </TreeView.DataTemplates>
-        </TreeView>
-                    <!-- Command="{Binding ClickCommand}" for the button -->
-        <!-- <ListBox Grid.Row="0"V -->
-        <!--          Width="240" -->
-        <!--          MinHeight="" -->
-        <!--          HorizontalAlignment="Left" -->
-        <!--          Margin="0 0 0 20" -->
-        <!--          SelectionMode="Multiple" -->
-        <!--          x:Name="KeyList" -->
-        <!--          ItemsSource="{Binding Path=NavigationItems.Items}" -->
-        <!--          SelectedItem="{Binding SelectedItem}"> -->
-        <!--             <ListBox.ItemTemplate> -->
-        <!--                 <DataTemplate> -->
-        <!--                     <Border Background="Aqua" -->
-        <!--                             CornerRadius="8" -->
-        <!--                             Padding="5" -->
-        <!--                             Margin="0,2"> -->
-        <!--                         <Expander> -->
-        <!--                             <Expander.Header> -->
-        <!--                                 <TextBlock Text="{Binding}" /> -->
-        <!--                             </Expander.Header> -->
-        <!--                             <Expander.Content> -->
-        <!--                                  -->
-        <!--                             </Expander.Content> -->
-        <!--                         </Expander> -->
-        <!--                     </Border> -->
-        <!--                 </DataTemplate> -->
-        <!--             </ListBox.ItemTemplate> -->
-        <!-- </ListBox> -->
-                        <!-- Command="{Binding Path=ClickCommand}" -->
-                        <!-- CommandParameter="{Binding}" -->
-        <Button Grid.Row="1"
-                VerticalAlignment="Bottom"
-                >Appearance</Button>
+                        HorizontalContentAlignment="Stretch"
+                        HorizontalAlignment="Stretch"
+                    >
+                        <Button.Content>
+                            <TextBlock 
+                                Text="{Binding Title}"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip.Tip = "{Binding Title}" />
+                        </Button.Content>
+                        
+                    </Button>
+                    </TreeDataTemplate>
+                </TreeView.DataTemplates>
+            </TreeView>
+        </Border>
+        <Button 
+            Grid.Row="1"
+            VerticalAlignment="Bottom"
+            Content="Appearance"
+            />
+        <Button 
+            Grid.Row="1"
+            VerticalAlignment="Bottom"
+            HorizontalAlignment="Right"
+            Content="Mode"
+        />
         
     </Grid>
 </UserControl>
+                        <!-- <Grid> -->
+                        <!--     <Grid.ColumnDefinitions> -->
+                        <!--         <ColumnDefinition Width="0.15*"></ColumnDefinition> -->
+                        <!--         <ColumnDefinition Width="0.85*"></ColumnDefinition> -->
+                        <!--     </Grid.ColumnDefinitions> -->
+                        <!--     <Rectangle -->
+                        <!--         Fill="Pink"  -->
+                        <!--         Margin="5"/> -->
+                        <!--     <Button -->
+                        <!--         Grid.Column="1" -->
+                        <!--         Content="{Binding Path=Title}" -->
+                        <!--         Command="{Binding Path= Click}" -->
+                        <!--         HorizontalContentAlignment="Left" -->
+                        <!--         HorizontalAlignment="Stretch" -->
+                        <!--     /> -->
+                        <!-- </Grid> -->
+                        <!-- <TextBlock Text="hello"></TextBlock> -->
