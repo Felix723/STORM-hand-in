@@ -1,3 +1,4 @@
+using Domain.Implementations;
 using Domain.Interfaces;
 using Opcenter.Database;
 
@@ -8,21 +9,68 @@ public class DatabaseService : IDataService
     public static DbHelper DbHelper { get; private set; }
     public MasterDbContext Context { get; private set; }
     
-    DatabaseService(string connectioString)
+    public DatabaseService()
     {
-        DbHelper = new DbHelper(connectioString);
+        DbHelper = new DbHelper("Server=VW018200;Database=OpcenterMasterDb;Trusted_Connection=True;TrustServerCertificate=True;");
         Context = DbHelper.CreateMasterDbContext();
-            
-        
-    }
-    
-    public Task<List<ITreeItem>> GetSidebarItems()
-    {
-        throw new NotImplementedException();
     }
 
-    public Task<List<WorkOrderMachine>> GetWorkOrderMachines()
+    public Task<List<ITreeItem>> GetSidebarItems()
     {
-        throw new NotImplementedException();
+        var data = new List<FilterTreeItem>
+        {
+            new (){ Title = "Home" },
+            new ()
+            {
+                Title = "Work orders",
+                Children =
+                {
+                    new FilterTreeItem{ Title = "17517-PID-096 Rev.02-IdmRev-01-PB-01" },
+                    new FilterTreeItem
+                    {
+                        Title = "XXXXX-ABC-XXX Abc.XX-AbcDef-XX-AB-XX",
+                        Children =
+                        {
+                            new FilterTreeItem{ Title = "Fun" },
+                        }
+                    }
+                },
+
+            },
+            new ()
+            {
+                Title = "Machines",
+                Children =
+                {
+                    new FilterTreeItem { Title = "Carcass" },
+                    new FilterTreeItem { Title = "Tensil" },
+                    new FilterTreeItem { Title = "Liner" },
+                    new FilterTreeItem { Title = "Pressure armor"}
+                }
+            },
+            new ()
+            {
+                Title = "Process",
+                Children =
+                {
+                    new FilterTreeItem { Title = "Setup" },
+                    new FilterTreeItem { Title = "Production" },
+                    new FilterTreeItem { Title = "Teardown" }
+                }
+            },
+        };
+
+        return Task.FromResult<List<ITreeItem>>([.. data]);
+    }
+
+    public Task<List<IOperations>> GetOperationsTableData()
+    {
+        var data = new List<OperationsProgress>
+        {
+            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Setup", Machine = "Inner liner", Status = "", Progress = -1 },
+            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Running", Machine = "Inner liner", Status = "", Progress = -1 },
+            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Teardown", Machine = "Inner liner", Status = "", Progress = -1 },
+        };
+        return Task.FromResult<List<IOperations>>([.. data]);
     }
 }

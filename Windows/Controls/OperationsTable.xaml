@@ -15,6 +15,7 @@
             <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="150" IsReadOnly="True"/>
             <DataGridTextColumn Header="Machine(s)" Binding="{Binding Machine}" Width="120"/>
             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
+            <DataGridTextColumn Header="Progress" Binding="{Binding Progress}"/>
         </DataGrid.Columns>
     </DataGrid>
 </UserControl>

@@ -10,6 +10,6 @@
 
     <Grid>
         <Image Source="/Assets/Component9-Header.png"/>
-        <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0 0 0.5 0.5"/>
+        <Border BorderBrush="Gray" BorderThickness="0 0 0.5 0.5"/>
     </Grid>
 </UserControl>

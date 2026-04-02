@@ -3,32 +3,66 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:t="clr-namespace:Domain.Interfaces;assembly=Domain"
+             xmlns:t="clr-namespace:Domain.Implementations;assembly=Domain"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="250"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition />
             <RowDefinition />
         </Grid.RowDefinitions>
-        <Rectangle Grid.Row="0" Grid.RowSpan="2"  Fill="AliceBlue"/>
-        <TreeView ItemsSource="{Binding Path=NavigationItems}">
-            <TreeView.Resources>
-                <HierarchicalDataTemplate DataType="{x:Type t: ITreeItem}"
-                           ItemsSource="{Binding Children}">
-                    <Button
-                     Content="{Binding Path=Title}"
-                     Command="{Binding ClickCommand}" 
-                 />
-                </HierarchicalDataTemplate>
-            </TreeView.Resources>
-        </TreeView>
+        <Border 
+            Grid.RowSpan="2"
+            BorderBrush="LightGray"
+            BorderThickness="0 0 0.5 0" 
+            Background="#F3F1F0"
+            Margin="0 0 0 0">
+            <TreeView 
+           ItemsSource="{Binding Path=NavigationItems}"
+           ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <TreeView.Resources>
+                    <HierarchicalDataTemplate 
+                        DataType="{x:Type t:FilterTreeItem}"
+                        ItemsSource="{Binding Children}"                      >
+                        <Grid>
+                            <TextBlock Text="{Binding Title}" FontWeight="Bold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsParent}"
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Button
+                                Command="{Binding Path= Click}"
+                                HorizontalContentAlignment="Stretch"
+                                HorizontalAlignment="Stretch"
+>
+                                <Button.Content>
+                                    <TextBlock 
+                                   Text="{Binding Title}"
+                                   TextTrimming="CharacterEllipsis"
+                                  
+                                   ToolTip = "{Binding Title}"
+                                    />
+                                </Button.Content>
+
+                            </Button>
+                        </Grid>
+                    </HierarchicalDataTemplate>
+                </TreeView.Resources>
+            </TreeView>
+        </Border>
+       
+
         <Button Grid.Row="1"
          VerticalAlignment="Bottom"
          >Appearance</Button>
+        
 
     </Grid>
 </UserControl>
