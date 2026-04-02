@@ -26,11 +26,11 @@
             Grid.Column="0" 
         />
 
-        <controls:TableTitle 
+        <controls:PageTitle 
             Grid.Row="0"
             Grid.Column="1"
          />
-        <controls:AppTable
+        <controls:OperationsTable
             Grid.Row="1"
             Grid.Column="1"
         />

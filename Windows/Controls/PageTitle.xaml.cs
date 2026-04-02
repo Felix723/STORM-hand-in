@@ -4,11 +4,11 @@ using Logic;
 namespace Windows.Controls
 {
     /// <summary>
-    /// Interaction logic for AppTable.xaml
+    /// Interaction logic for TableTitle.xaml
     /// </summary>
-    public partial class AppTable : UserControl
+    public partial class PageTitle : UserControl
     {
-        public AppTable()
+        public PageTitle()
         {
             InitializeComponent();
             DataContext = new MainViewModel();

@@ -20,4 +20,11 @@
 	  <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0-preview.2.26159.112" />
 	</ItemGroup>
 	
+	<ItemGroup>
+	  <AvaloniaResource Include="Assets\Component3-Header.png" />
+	  <AvaloniaResource Include="Assets\Component7-Header.png" />
+	  <AvaloniaResource Include="Assets\Component8-Header.png" />
+	  <AvaloniaResource Include="Assets\Component9-Header.png" />
+	</ItemGroup>
+	
 </Project>

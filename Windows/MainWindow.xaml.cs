@@ -1,5 +1,5 @@
 ﻿using System.Windows;
-using Csharp.ViewModels;
+using Logic;
 
 namespace Windows
 {
@@ -11,7 +11,7 @@ namespace Windows
         public MainWindow()
         {
             InitializeComponent();
-            DataContext = new MainWindowViewModel();
+            DataContext = new MainViewModel();
         }
     }
 }

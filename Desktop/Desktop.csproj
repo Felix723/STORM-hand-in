@@ -41,5 +41,7 @@
         <AvaloniaResource Include="Assets\Component7-Header.png" />
         <None Remove="Assets\Component8-Header.png" />
         <AvaloniaResource Include="Assets\Component8-Header.png" />
+        <None Remove="Assets\Component9-Header.png" />
+        <AvaloniaResource Include="Assets\Component9-Header.png" />
     </ItemGroup>
 </Project>
