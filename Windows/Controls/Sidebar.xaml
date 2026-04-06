@@ -21,7 +21,7 @@
             Background="#F3F1F0"
             Margin="0 0 0 0">
             <TreeView 
-           ItemsSource="{Binding Path=NavigationItems}"
+           ItemsSource="{Binding Path=FilterOptions}"
            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                 <TreeView.Resources>
                     <HierarchicalDataTemplate 

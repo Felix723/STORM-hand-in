@@ -12,7 +12,8 @@
         <vm:MainViewModel />
     </Design.DataContext>    
     
-    <DataGrid Grid.Row="0" ItemsSource="{Binding Path=FilteredOperations}"
+    <DataGrid Grid.Row="0" 
+              ItemsSource="{Binding Path=FilteredOperations, UpdateSourceTrigger=LostFocus}"
               AutoGenerateColumns="False"
               Margin="39,47,74,66" >
         

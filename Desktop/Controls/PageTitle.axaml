@@ -17,8 +17,11 @@
             BorderBrush="Gray"
             BorderThickness="0 0 0 0.5"
             />
-        <TextBlock Margin="20 20 0 0"
-                   FontSize="24"
-                   Text="{Binding FilteredTitle}"/>
-    </Grid>
+        <ListBox ItemsSource="{Binding SelectedFilters}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Title}" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>    </Grid>
 </UserControl>

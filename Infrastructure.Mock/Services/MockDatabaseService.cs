@@ -5,6 +5,14 @@ namespace Infrastructure.Mock.Services;
 
 public class MockDatabaseService : IDataService
 {
+    private readonly Dictionary<string, OperationProgress> _operations = new()
+    {
+        { "17517-PID-096-Setup", new (){ WorkOrder = "17517-PID-096", Process = "Setup", Machine = "Inner liner", Status = "Started", Progress = -1 } },
+        { "17517-PID-096-Running", new (){ WorkOrder = "17517-PID-096", Process = "Production", Machine = "Inner liner", Status = "Active", Progress = -1 } },
+        { "17517-PID-096-Teardown", new (){ WorkOrder = "17517-PID-096", Process = "Teardown", Machine = "Inner liner", Status = "Active", Progress = -1 } }
+    };
+    private string GetKey(IOperation op) => $"{op.WorkOrder}-{op.Process}"; 
+    
     public Task<List<ITreeItem>> GetSidebarItems()
     {
         var data = new List<FilterTreeItem>
@@ -15,17 +23,13 @@ public class MockDatabaseService : IDataService
                 Title = "Work orders",
                 Children =
                 {
-                    new FilterTreeItem{ Title = "17517-PID-096 Rev.02-IdmRev-01-PB-01" },
+                    new FilterTreeItem{ Title = "17517-PID-096" },
                     new FilterTreeItem
                     {
                         Title = "XXXXX-ABC-XXX Abc.XX-AbcDef-XX-AB-XX",
-                        Children =
-                        {
-                            new FilterTreeItem{ Title = "Fun" },
-                        }
+                        Children = { new FilterTreeItem{ Title = "Fun" } }
                     }
                 },
-                
             },
             new ()
             {
@@ -53,14 +57,26 @@ public class MockDatabaseService : IDataService
         return Task.FromResult<List<ITreeItem>>([..data]);
     }
 
-    public Task<List<IOperations>> GetOperationsTableData()
+    public Task<List<IOperation>> GetOperationsTableData()
     {
-         var data = new List<OperationsProgress>
-        {
-            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Setup", Machine = "Inner liner", Status = "", Progress = -1 },
-            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Running", Machine = "Inner liner", Status = "", Progress = -1 },
-            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Teardown", Machine = "Inner liner", Status = "", Progress = -1 },
-        };
-        return Task.FromResult<List<IOperations>>([..data]);
+        return Task.FromResult(_operations.Values.Cast<IOperation>().ToList());
     }
+    
+
+    public Task UpdateOperation(IOperation updatedOperation)
+    {
+        Console.WriteLine("Updating database :)");
+        var key = GetKey(updatedOperation);
+
+        if (_operations.ContainsKey(key))
+        {
+            var existing = _operations[key];
+            existing.Machine = updatedOperation.Machine;
+            existing.Status = updatedOperation.Status;
+            existing.Progress = updatedOperation.Progress;
+        }
+        
+        return Task.CompletedTask;
+    }
+    
 }

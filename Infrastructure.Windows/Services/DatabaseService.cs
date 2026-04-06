@@ -63,14 +63,19 @@ public class DatabaseService : IDataService
         return Task.FromResult<List<ITreeItem>>([.. data]);
     }
 
-    public Task<List<IOperations>> GetOperationsTableData()
+    public Task<List<IOperation>> GetOperationsTableData()
     {
-        var data = new List<OperationsProgress>
+        var data = new List<OperationProgress>
         {
             new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Setup", Machine = "Inner liner", Status = "", Progress = -1 },
             new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Running", Machine = "Inner liner", Status = "", Progress = -1 },
             new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Teardown", Machine = "Inner liner", Status = "", Progress = -1 },
         };
-        return Task.FromResult<List<IOperations>>([.. data]);
+        return Task.FromResult<List<IOperation>>([.. data]);
+    }
+
+    public Task UpdateOperation(IOperation missing_name)
+    {
+        throw new NotImplementedException();
     }
 }

@@ -1,10 +1,11 @@
-using System.Collections.ObjectModel;
-
 namespace Domain.Interfaces;
 
 public interface ITreeItem
 {
-    public string Title { get; set; }
-    public List<ITreeItem> Children { get; set; }
+    string Title { get; set; }
     void Click();
+    List<ITreeItem> Children { get; set; }
+
+    bool Selected { get; set; }
+    // Action<ITreeItem>? NotifyParent { get; set; }
 }

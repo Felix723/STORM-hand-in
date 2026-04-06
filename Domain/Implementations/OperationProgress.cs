@@ -1,9 +1,10 @@
+using System.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Domain.Interfaces;
 
 namespace Domain.Implementations;
 
-public partial class OperationsProgress : ObservableObject, IOperations
+public partial class OperationProgress : ObservableObject, IOperation
 {
     [ObservableProperty] public string _workOrder = "";
     public string Process { get; set; }
@@ -25,6 +26,11 @@ public partial class OperationsProgress : ObservableObject, IOperations
         {
             Status = "Pending";
         }
-        
+
+    }
+
+    public override string ToString()
+    {
+        return WorkOrder + Process + Machine + Status + Process;
     }
 }

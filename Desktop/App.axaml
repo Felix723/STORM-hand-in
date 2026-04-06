@@ -20,9 +20,9 @@
                 <MergeResourceInclude Source="DarkTheme.axaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
-        <SolidColorBrush x:Key="BedrockBrush" Color="White"/>
-        <SolidColorBrush x:Key="DirtBrush" Color="#F3F1F0"/>
-        <SolidColorBrush x:Key="ForegroundBrush" Color="Black"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="Gray"/>
+        <!-- <SolidColorBrush x:Key="BedrockBrush" Color="White"/> -->
+        <!-- <SolidColorBrush x:Key="DirtBrush" Color="#F3F1F0"/> -->
+        <!-- <SolidColorBrush x:Key="ForegroundBrush" Color="Black"/> -->
+        <!-- <SolidColorBrush x:Key="BorderBrush" Color="Gray"/> -->
     </Application.Resources>
 </Application>
