@@ -1,5 +1,6 @@
 using Domain.Implementations;
 using Domain.Interfaces;
+using Domain;
 using Opcenter.Database;
 
 namespace Infrastructure.Windows.Services;
@@ -67,9 +68,9 @@ public class DatabaseService : IDataService
     {
         var data = new List<OperationProgress>
         {
-            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Setup", Machine = "Inner liner", Status = "", Progress = -1 },
-            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Running", Machine = "Inner liner", Status = "", Progress = -1 },
-            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = "Teardown", Machine = "Inner liner", Status = "", Progress = -1 },
+            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Setup, Machine = "Inner liner", Status = "", Progress = 0 },
+            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Running, Machine = "Inner liner", Status = "", Progress = 0 },
+            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Teardown, Machine = "Inner liner", Status = "", Progress = 0 },
         };
         return Task.FromResult<List<IOperation>>([.. data]);
     }

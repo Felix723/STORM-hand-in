@@ -48,7 +48,7 @@
                     ItemsSource="{Binding Children}"
                     >
                 <Button
-                    Command="{Binding Path= Click}"
+                    Command="{Binding Path=ClickCommand}"
                     HorizontalContentAlignment="Stretch"
                     HorizontalAlignment="Stretch"
                 >
