@@ -116,6 +116,7 @@ public partial class MainViewModel : ObservableObject
     }
     private void ApplyFilter()
     {
+        System.Diagnostics.Debug.WriteLine("Are we even filtering?");
         FilteredOperations.Clear();
         var filtered = string.IsNullOrEmpty(SearchText)
             ? _allOperations
@@ -123,7 +124,11 @@ public partial class MainViewModel : ObservableObject
                 o.ToString()!.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase));
 
         foreach (var op in filtered)
+        {
+            System.Diagnostics.Debug.WriteLine(op.ToString());
             FilteredOperations.Add((OperationProgress)op);
+        }
+            
     }
 
 }
