@@ -71,6 +71,9 @@ public class DatabaseService : IDataService
             new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Setup, Machine = "Inner liner", Status = "", Progress = 0 },
             new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Running, Machine = "Inner liner", Status = "", Progress = 0 },
             new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Teardown, Machine = "Inner liner", Status = "", Progress = 0 },
+            new (){ WorkOrder = "20005-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Setup, Machine = "Carcass", Status = "", Progress = 100 },
+            new (){ WorkOrder = "20005-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Running, Machine = "Carcass", Status = "", Progress = 67 },
+            new (){ WorkOrder = "20005-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Teardown, Machine = "Carcass", Status = "", Progress = 0 },
         };
         return Task.FromResult<List<IOperation>>([.. data]);
     }

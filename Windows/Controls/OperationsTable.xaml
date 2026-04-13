@@ -8,14 +8,21 @@
     
     <DataGrid Grid.Row="0" ItemsSource="{Binding Path=FilteredOperations}"
             AutoGenerateColumns="False"
+            SelectionUnit="Cell"
+            AlternatingRowBackground="LightGray"
+            AlternationCount="3"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False"
+            FrozenColumnCount="1"
+            
             Margin="39,47,74,66" >
 
         <DataGrid.Columns>
-            <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110"/>
-            <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="150" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110" />
             <DataGridTextColumn Header="Machine(s)" Binding="{Binding Machine}" Width="120"/>
-            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
-            <DataGridTextColumn Header="Progress" Binding="{Binding Progress}"/>
+            <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="150" IsReadOnly="True" CanUserSort="False" />
+            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" IsReadOnly="True" CanUserSort="False"/>
+            <DataGridTextColumn Header="Progress" Binding="{Binding Progress}" Width="1*" CanUserSort="False"/>
         </DataGrid.Columns>
     </DataGrid>
 </UserControl>
