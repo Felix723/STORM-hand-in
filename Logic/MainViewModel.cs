@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Domain.Implementations;
 using Domain.Interfaces;
 using Infrastructure.Mock.Services;
@@ -9,126 +10,88 @@ namespace Logic;
 public partial class MainViewModel : ObservableObject
 {
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FilteredTitle))]
-    private ITreeItem? _selectedMenuItem;
-
-    [ObservableProperty] private List<FilterTreeItem> _selectedFilters;
-    
-    [ObservableProperty]
     private string _searchText = "";
 
-    // [ObservableProperty]
-    // [NotifyPropertyChangedFor(nameof(FilteredTitle))]
-    private string _preFix = "Table view ";
-    public string FilteredTitle => $"{_preFix} › Home";
-    
-    
-    
-    
-    private List<ITreeItem> _allFilterOptions;
-    
-    public ObservableCollection<FilterTreeItem> FilterOptions { get; } = [];   // Consideration: ItemsView of type CollectionViewSource
+    private List<IOperation> _allOperations = [];
 
+    public ObservableCollection<FilterTreeItem> FilterOptions { get; } = [];
 
-    private List<IOperation> _allOperations;
-    
-    public ObservableCollection<OperationProgress> FilteredOperations { get; } = [];   // Consideration: ItemsView of type CollectionViewSource
-                                                                                            // instead of manually 
-    
-
+    public ObservableCollection<OperationProgress> FilteredOperations { get; } = [];
 
 
     public MainViewModel(IDataService mService)
     {
-        LoadDataAsync(mService); // Initializes members remaining
+        LoadDataAsync(mService);
     }
 
     public MainViewModel() : this(new MockDatabaseService())
     {
-        
     }
 
     private async void LoadDataAsync(IDataService s)
     {
-        var r = await s.GetSidebarItems();
-        _allFilterOptions = await s.GetSidebarItems();
-        foreach (var item in r)
+        var sidebarItems = await s.GetSidebarItems();
+        foreach (var item in sidebarItems)
         {
-            var w = (FilterTreeItem)item;
-            RegisterPropertyChanged(w);
-            FilterOptions.Add(w);
+            var node = (FilterTreeItem)item;
+            RegisterPropertyChanged(node);
+            FilterOptions.Add(node);
         }
-        var p = await s.GetOperationsTableData();
-        _allOperations = p;
-        foreach (var operations in p)
+
+        var operations = await s.GetOperationsTableData();
+        _allOperations = operations;
+        foreach (var op in operations)
         {
-            var w = (OperationProgress)operations;
-            w.PropertyChanged += (o, e) =>
+            var w = (OperationProgress)op;
+            w.PropertyChanged += (_, _) =>
             {
-                //TODO: only fire if property is relevant for the database. Example: progress gets set to 100 and updates the statues --> Fires 2 database updates.
+                //TODO: only fire if property is relevant for the database.
                 //s.UpdateOperation(w);
             };
             FilteredOperations.Add(w);
         }
-
     }
-    
-    void RegisterPropertyChanged(FilterTreeItem item)
+
+    private void RegisterPropertyChanged(FilterTreeItem item)
     {
-        item.PropertyChanged += (o, e) => ApplyItemFilter();
+        item.PropertyChanged += (_, _) => ApplyFilter();
         foreach (var child in item.Children.Cast<FilterTreeItem>())
             RegisterPropertyChanged(child);
     }
 
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
 
-    partial void OnSearchTextChanged(string value)
-    {
-        ApplyFilter();
-    }
-    
-    partial void OnSelectedMenuItemChanged(ITreeItem? t)
-    {
-        Console.WriteLine("Yes");
-        ApplyFilter();
-    }
-    
-    private void ApplyItemFilter()
-    {
-        FilteredOperations.Clear();
-        
-        IEnumerable<FilterTreeItem> Flatten(IEnumerable<FilterTreeItem> nodes) =>
-            nodes.SelectMany(n => new[] { n }.Concat(Flatten(n.Children.Cast<FilterTreeItem>())));
-
-        SelectedFilters = Flatten(FilterOptions)
-            .Where(op => op.Selected)
-            .ToList();
-        
-        var filtered = SelectedFilters.Any(filter => filter.Title.Equals("Home"))
-            ? _allOperations
-            : _allOperations.Where(op =>
-                SelectedFilters.Any(filter => op.ToString()!.Contains(filter.Title)));
-        
-        foreach (var operation in filtered)
-        {
-            var op = (OperationProgress)operation;
-            FilteredOperations.Add(op);
-        }
-    }
     private void ApplyFilter()
     {
-        System.Diagnostics.Debug.WriteLine("Are we even filtering?");
-        FilteredOperations.Clear();
-        var filtered = string.IsNullOrEmpty(SearchText)
-            ? _allOperations
-            : _allOperations.Where(o =>
-                o.ToString()!.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase));
+        var selectedLeaves = FilterOptions
+            .SelectMany(p => p.Children.Cast<FilterTreeItem>())
+            .Where(c => c.Selected)
+            .ToList();
 
+        IEnumerable<IOperation> filtered = selectedLeaves.Count == 0
+            ? _allOperations
+            : _allOperations.Where(op =>
+                selectedLeaves.Any(f => op.ToString()!.Contains(f.Title)));
+
+        if (!string.IsNullOrEmpty(SearchText))
+            filtered = filtered.Where(op =>
+                op.ToString()!.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase));
+
+        FilteredOperations.Clear();
         foreach (var op in filtered)
-        {
-            System.Diagnostics.Debug.WriteLine(op.ToString());
             FilteredOperations.Add((OperationProgress)op);
-        }
-            
     }
 
+    [RelayCommand]
+    private void ClearAll()
+    {
+        SearchText = "";
+        foreach (var node in FilterOptions)
+        {
+            node.Selected = false;
+            foreach (var child in node.Children.Cast<FilterTreeItem>())
+                child.Selected = false;
+        }
+        ApplyFilter();
+    }
 }

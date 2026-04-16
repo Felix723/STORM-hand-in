@@ -24,7 +24,6 @@ public class MockDatabaseService : IDataService
     {
         var data = new List<FilterTreeItem>
         {
-            new (){ Title = "Home" },
             new ()
             {
                 Title = "Work orders",

@@ -17,11 +17,5 @@
             BorderBrush="Gray"
             BorderThickness="0 0 0 0.5"
             />
-        <ListBox ItemsSource="{Binding SelectedFilters}">
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock Text="{Binding Title}" />
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>    </Grid>
+         </Grid>
 </UserControl>
