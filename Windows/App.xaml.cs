@@ -14,20 +14,10 @@ namespace Windows
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-
-            var services = new ServiceCollection();
-
-            // The "Magic": Register the Real Windows version
-            // This project MUST reference ProjectName.Infrastructure.Windows
-            services.AddSingleton<IDataService, DatabaseService>();
-
-            services.AddTransient<MainViewModel>();
-
-            var serviceProvider = services.BuildServiceProvider();
-
+            var vm = new MainViewModel(new DatabaseService());
             var mainWindow = new MainWindow
             {
-                DataContext = serviceProvider.GetService<MainViewModel>()
+                DataContext = vm
             };
             mainWindow.Show();
         }

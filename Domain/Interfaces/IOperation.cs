@@ -6,5 +6,5 @@ public interface IOperation
     public string Process { get; }
     public string Machine { get; }
     public string Status { get; }
-    public double Progress { get; }
+    public int Progress { get; }
 }

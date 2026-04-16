@@ -15,6 +15,12 @@ public partial class FilterTreeItem : ObservableObject, ITreeItem
     [RelayCommand]
     public void Click()
     {
+        Children.ForEach(c =>
+        {
+            System.Diagnostics.Debug.WriteLine("Should set all in next tier to false");
+            c.Selected = false;
+        }
+        );
         Selected = !Selected;
         // Console.WriteLine($"Starting chain: CLick -> Selected = True -> OnSelectedChanged() -> OnRequestSelection.Invoke ");
     }

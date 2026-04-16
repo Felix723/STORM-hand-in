@@ -66,7 +66,7 @@ public partial class MainViewModel : ObservableObject
             w.PropertyChanged += (o, e) =>
             {
                 //TODO: only fire if property is relevant for the database. Example: progress gets set to 100 and updates the statues --> Fires 2 database updates.
-                s.UpdateOperation(w);
+                //s.UpdateOperation(w);
             };
             FilteredOperations.Add(w);
         }

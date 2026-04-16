@@ -3,13 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:viewModels="clr-namespace:Logic;assembly=Logic"
-             d:DataContext="{d:DesignInstance Type=viewModels:MainViewModel}"
+             xmlns:vm="clr-namespace:Logic;assembly=Logic"
+             d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
 
     <Grid>
         <Image Source="/Assets/Component9-Header.png"/>
-        <Border BorderBrush="Gray" BorderThickness="0 0 0.5 0.5"/>
+        <Border 
+            BorderBrush="LightGray"
+            BorderThickness="0 0 0 0.5"/>
     </Grid>
 </UserControl>

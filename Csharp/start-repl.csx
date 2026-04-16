@@ -6,6 +6,7 @@ using System.IO;
 using Csharp.Services;
 using Opcenter.Database;
 using Microsoft.EntityFrameworkCore;
+// dotnet repl --run start-repl.csx
 
 // 1. Run a 'Light' Publish to get the real runtime DLLs
 Console.WriteLine("🚀 Publishing project to get runtime assemblies...");
@@ -21,6 +22,7 @@ publishProcess.WaitForExit();
 string publishDir = Path.Combine(Environment.CurrentDirectory, @"bin\Debug\net8.0\win-x64\publish");
 
 
+DatabaseService s = new DatabaseService();
 
 
 Console.WriteLine("✅ Environment Ready! Use 'DatabaseService.LoadData()' to test.");
