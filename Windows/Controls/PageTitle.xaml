@@ -17,7 +17,7 @@
             HorizontalAlignment="Left"
             Margin="20,20,728,0"
             FontSize="24"
-            Text="{Binding Path=FilteredTitle}"
+            Text="Home"
         />
 
     </Grid>

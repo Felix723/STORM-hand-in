@@ -10,8 +10,8 @@ public partial class OperationProgress : ObservableObject, IOperation
     [ObservableProperty] public string _workOrder = "";
     public string Process { get; set; }
     public string Machine { get; set; }
-    [ObservableProperty] public string _status = "";
-    [ObservableProperty] public int _progress = 0;
+    [ObservableProperty] public string _status = "Pending";
+    [ObservableProperty] public int _progress = -1;
 
 
     partial void OnProgressChanged(int oldV, int newV)
@@ -57,9 +57,9 @@ public partial class OperationProgress : ObservableObject, IOperation
         var sp = op.OperationName.Split(op.OperationDescription).First();
         OperationProgress build = new OperationProgress
         {
-            WorkOrder = op.OrderNo,
-            Machine = sp,
-            Process = op.OperationDescription ?? "well",
+            WorkOrder = op.OrderNo.Trim(),
+            Machine = sp.Trim(),
+            Process = op.OperationDescription.Trim() ?? "well",
             Progress = sf?.OperationProgress ?? 67
         };
         return build;

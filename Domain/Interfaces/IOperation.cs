@@ -2,7 +2,7 @@ namespace Domain.Interfaces;
 
 public interface IOperation
 {
-    public string WorkOrder { get; }
+    public string WorkOrder { get; }    
     public string Process { get; }
     public string Machine { get; }
     public string Status { get; }
