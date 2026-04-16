@@ -3,6 +3,7 @@ using Domain.Interfaces;
 using Domain;
 using Opcenter.Database;
 using Opcenter.Database.Models;
+using System.Text.RegularExpressions;
 
 namespace Infrastructure.Windows.Services;
 
@@ -18,52 +19,32 @@ public class DatabaseService : IDataService
         Context = DbHelper.CreateMasterDbContext();
     }
 
-    public Task<List<ITreeItem>> GetSidebarItems()
+    public async Task<List<ITreeItem>> GetSidebarItems()
     {
+        var tb = await this.GetOperationsTableData();
+        HashSet<string> workOrders = new(tb.Select(x => x.WorkOrder));
+        HashSet<string> machines = new(tb.Select(x => x.Machine));
+        HashSet<string> process = new(tb.Select(x => x.Process));
+        HashSet<string> status = new(tb.Select(x => x.Status));
+        //In case of duplicates in any of the above, check for case sensitivity or whitespace
+
+
+        static FilterTreeItem MakeGroup(string title, HashSet<string> uniques) =>
+            new() { Title = title,
+                    Children = uniques
+                    .Order()
+                    .Select(v => (ITreeItem)new FilterTreeItem { Title = v })
+                    .ToList()};
+
         var data = new List<FilterTreeItem>
         {
-            new (){ Title = "Home" },
-            new ()
-            {
-                Title = "Work orders",
-                Children =
-                {
-                    new FilterTreeItem{ Title = "17517-PID-096 Rev.02-IdmRev-01-PB-01" },
-                    new FilterTreeItem
-                    {
-                        Title = "XXXXX-ABC-XXX Abc.XX-AbcDef-XX-AB-XX",
-                        Children =
-                        {
-                            new FilterTreeItem{ Title = "Fun" },
-                        }
-                    }
-                },
-
-            },
-            new ()
-            {
-                Title = "Machines",
-                Children =
-                {
-                    new FilterTreeItem { Title = "Carcass" },
-                    new FilterTreeItem { Title = "Tensil" },
-                    new FilterTreeItem { Title = "Liner" },
-                    new FilterTreeItem { Title = "Pressure armor"}
-                }
-            },
-            new ()
-            {
-                Title = "Process",
-                Children =
-                {
-                    new FilterTreeItem { Title = "Setup" },
-                    new FilterTreeItem { Title = "Production" },
-                    new FilterTreeItem { Title = "Teardown" }
-                }
-            },
+            MakeGroup("Work Orders", workOrders),
+            MakeGroup("Machines", machines),
+            MakeGroup("Processes", process),
+            MakeGroup("Status", status)
         };
 
-        return Task.FromResult<List<ITreeItem>>([.. data]);
+        return await Task.FromResult<List<ITreeItem>>([.. data]);
     }
 
     public Task<List<IOperation>> GetOperationsTableData()

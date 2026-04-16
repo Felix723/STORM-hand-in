@@ -30,17 +30,10 @@ public partial class MainViewModel : ObservableObject
 
     private async void LoadDataAsync(IDataService s)
     {
-        var sidebarItems = await s.GetSidebarItems();
-        foreach (var item in sidebarItems)
-        {
-            var node = (FilterTreeItem)item;
-            RegisterPropertyChanged(node);
-            FilterOptions.Add(node);
-        }
 
         var operations = await s.GetOperationsTableData();
         _allOperations = operations;
-        foreach (var op in operations)
+        foreach (var op in operations) // TODO: make Register
         {
             var w = (OperationProgress)op;
             w.PropertyChanged += (_, _) =>
@@ -49,6 +42,14 @@ public partial class MainViewModel : ObservableObject
                 //s.UpdateOperation(w);
             };
             FilteredOperations.Add(w);
+        }
+
+        var sidebarItems = await s.GetSidebarItems();
+        foreach (var item in sidebarItems)
+        {
+            var node = (FilterTreeItem)item;
+            RegisterPropertyChanged(node);
+            FilterOptions.Add(node);
         }
     }
 
@@ -71,7 +72,7 @@ public partial class MainViewModel : ObservableObject
         IEnumerable<IOperation> filtered = selectedLeaves.Count == 0
             ? _allOperations
             : _allOperations.Where(op =>
-                selectedLeaves.Any(f => op.ToString()!.Contains(f.Title)));
+                selectedLeaves.Any(f => op.ToString()!.Contains(f.Title, StringComparison.CurrentCultureIgnoreCase)));
 
         if (!string.IsNullOrEmpty(SearchText))
             filtered = filtered.Where(op =>
