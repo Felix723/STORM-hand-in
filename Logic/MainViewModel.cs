@@ -48,7 +48,7 @@ public partial class MainViewModel : ObservableObject
             FilteredOperations.Add(w);
         }
         FilterOptions.Clear();
-        var sidebarItems = await _service.GetSidebarItems();
+        var sidebarItems = await _service.GetSidebarData();
         foreach (var item in sidebarItems)
         {
             var node = (FilterTreeItem)item;

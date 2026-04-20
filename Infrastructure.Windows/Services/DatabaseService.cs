@@ -7,7 +7,7 @@ namespace Infrastructure.Windows.Services;
 
 public class DatabaseService : IDataService
 {
-    private readonly string relavent = "19603-PID-404";
+    private readonly string relevant = "19603-PID-404";
     public static DbHelper DbHelper { get; private set; }
     public MasterDbContext Context { get; private set; }
     
@@ -17,7 +17,7 @@ public class DatabaseService : IDataService
         Context = DbHelper.CreateMasterDbContext();
     }
 
-    public async Task<List<ITreeItem>> GetSidebarItems()
+    public async Task<List<ITreeItem>> GetSidebarData()
     {
         var tb = await this.GetOperationsTableData(); // TODO: optimize
         HashSet<string> workOrders = new(tb.Select(x => x.WorkOrder));
@@ -49,7 +49,7 @@ public class DatabaseService : IDataService
     {
         List<OperationProgress> data = new();
         
-        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relavent));
+        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
         
         foreach (Operation op in ops)
         {
@@ -76,7 +76,7 @@ public class DatabaseService : IDataService
         }
         return Task.FromResult<ShopFloorData>(p);
     }
-    public async Task<ShopFloorData> CreateShopFloorData(Operation operation)
+    private async Task<ShopFloorData> CreateShopFloor(Operation operation)
     {
         // If this get called outside the normal init flow, then a gaurd: var alreadyTracked for that entity should be added
         var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
@@ -129,7 +129,7 @@ public class DatabaseService : IDataService
     }
     public async Task UpdateShopFloorData(IOperation operation)
     {
-        ShopFloorData spf = new();
+        //ShopFloorData spf = new();
         var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
             .FirstOrDefault(e =>
                 e.Entity.OrderNo == operation.WorkOrder);
@@ -156,12 +156,43 @@ public class DatabaseService : IDataService
         }
     }
 
+    public async Task DeleteShopFloorData(IOperation operation)
+    {
+        var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
+            .FirstOrDefault(e =>
+                e.Entity.OrderNo == operation.WorkOrder);
 
-    public Task<List<Operation>> GetOperationsMissingShopFloorData()
+
+        if (alreadyTracked != null)
+        {
+            try
+            {
+                alreadyTracked.Entity.OperationProgress = operation.Progress;
+                System.Diagnostics.Debug.WriteLine("We was tracking");
+                await Context.SaveChangesAsync();
+
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Debug.WriteLine($"We was tracking but errored ${e}");
+            }
+
+            //return alreadyTracked.Entity;
+        }
+        else
+        {
+            System.Diagnostics.Debug.WriteLine("We NO tracking");
+            //return spf;
+        }
+    }
+
+
+
+    private Task<List<Operation>> GetOperationsMissingShopFloor()
     {
         List<Operation> data = new();
 
-        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relavent));
+        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
 
         foreach (Operation op in ops)
         {
@@ -174,15 +205,17 @@ public class DatabaseService : IDataService
         }
         return Task.FromResult<List<Operation>>([.. data]);
     }
-
-
-
-
-    public Task UpdateOperation(IOperation missing_name)
+    public async Task<List<IOperation>> GetOperationsMissingShopFloorData()
     {
-        
-        throw new NotImplementedException();
+        List<IOperation> data = new();
+        var missing = await this.GetOperationsMissingShopFloor();
+        foreach (var op in missing)
+        {
+            data.Add(OperationProgress.Build(op, null));
+        }
+        return data;
     }
+
 
     private Task GetOrdersBy(string criteria)
     {
@@ -191,10 +224,10 @@ public class DatabaseService : IDataService
     }
     public async void Init()
     {
-        var missing =  await this.GetOperationsMissingShopFloorData();
+        var missing =  await this.GetOperationsMissingShopFloor();
         foreach(Operation op in missing)
         {
-            var _p = await CreateShopFloorData(op);
+            var _p = await this.CreateShopFloor(op);
 
         }
         System.Diagnostics.Debug.WriteLine("Hey i am going to sync all the Orders and their Operations and Shopfloor data");
@@ -207,4 +240,13 @@ public class DatabaseService : IDataService
         //Check ShopFloor data has one for each 
     }
 
+    public Task CreateShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task GetShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
 }

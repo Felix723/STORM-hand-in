@@ -20,7 +20,7 @@ public class MockDatabaseService : IDataService
     };
     private string GetKey(IOperation op) => $"{op.WorkOrder}-{op.Process}"; 
     
-    public Task<List<ITreeItem>> GetSidebarItems()
+    public Task<List<ITreeItem>> GetSidebarData()
     {
         var data = new List<FilterTreeItem>
         {
@@ -88,6 +88,26 @@ public class MockDatabaseService : IDataService
     }
 
     public Task UpdateShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<List<IOperation>> GetOperationsMissingShopFloorData()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task CreateShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task GetShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task DeleteShopFloorData(IOperation op)
     {
         throw new NotImplementedException();
     }
