@@ -6,6 +6,7 @@ public interface IDataService
    
    Task<List<IOperation>> GetOperationsTableData();
    Task UpdateOperation(IOperation op);
+   Task UpdateShopFloorData(IOperation op);
     // Task<void> PostWorkOrderMachineProgress();
-    public void Init();
+   public void Init();
 }

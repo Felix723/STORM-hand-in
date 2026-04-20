@@ -86,4 +86,9 @@ public class MockDatabaseService : IDataService
     {
         throw new NotImplementedException();
     }
+
+    public Task UpdateShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
 }

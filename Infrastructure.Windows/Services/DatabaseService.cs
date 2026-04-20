@@ -127,6 +127,34 @@ public class DatabaseService : IDataService
 
         return sfd;
     }
+    public async Task UpdateShopFloorData(IOperation operation)
+    {
+        ShopFloorData spf = new();
+        var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
+            .FirstOrDefault(e =>
+                e.Entity.OrderNo == operation.WorkOrder);
+
+         
+        if (alreadyTracked != null)
+        {
+            try
+            {
+                alreadyTracked.Entity.OperationProgress = operation.Progress;
+                System.Diagnostics.Debug.WriteLine("We was tracking");
+                await Context.SaveChangesAsync();
+
+            } catch(Exception e)
+            {
+                System.Diagnostics.Debug.WriteLine($"We was tracking but errored ${e}");
+            }
+
+            //return alreadyTracked.Entity;
+        } else
+        {
+            System.Diagnostics.Debug.WriteLine("We NO tracking");
+            //return spf;
+        }
+    }
 
 
     public Task<List<Operation>> GetOperationsMissingShopFloorData()
@@ -152,8 +180,7 @@ public class DatabaseService : IDataService
 
     public Task UpdateOperation(IOperation missing_name)
     {
-        //Given some IOperation, make it compatible with Opcenter.database.models.ShopFloorData
-        //Context.Update
+        
         throw new NotImplementedException();
     }
 
@@ -179,4 +206,5 @@ public class DatabaseService : IDataService
         
         //Check ShopFloor data has one for each 
     }
+
 }

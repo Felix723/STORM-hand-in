@@ -32,7 +32,8 @@ public partial class MainViewModel : ObservableObject
 
     private async void LoadDataAsync()
     {
-
+        _allOperations.Clear();
+        FilteredOperations.Clear();
         var operations = await _service.GetOperationsTableData();
         _allOperations = operations;
         foreach (var op in operations) // TODO: make Register
@@ -41,11 +42,12 @@ public partial class MainViewModel : ObservableObject
             w.PropertyChanged += (_, _) =>
             {
                 //TODO: only fire if property is relevant for the database.
-                //s.UpdateOperation(w);
+                System.Diagnostics.Debug.WriteLine("The delegate fires services operation");
+                _service.UpdateShopFloorData(w);
             };
             FilteredOperations.Add(w);
         }
-
+        FilterOptions.Clear();
         var sidebarItems = await _service.GetSidebarItems();
         foreach (var item in sidebarItems)
         {
@@ -101,5 +103,6 @@ public partial class MainViewModel : ObservableObject
     public void ClickInit(IDataService s)
     {
           _service.Init();
+        LoadDataAsync();
     }
 }
