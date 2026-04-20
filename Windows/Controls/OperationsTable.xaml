@@ -3,7 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             mc:Ignorable="d" 
+             mc:Ignorable="d"
+             xmlns:vm="clr-namespace:Logic;assembly=Logic"
+             d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
              d:DesignHeight="450" d:DesignWidth="800">
     
     <DataGrid Grid.Row="0" ItemsSource="{Binding Path=FilteredOperations}"
@@ -14,8 +16,14 @@
             CanUserAddRows="False"
             CanUserDeleteRows="False"
             FrozenColumnCount="1"
-            
-            Margin="39,47,74,66" >
+            Background="#F3F1F0"
+            BorderThickness="0.5"
+            Margin="25,30,20,20"
+            Height="Auto"
+            Width="Auto"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            >
 
         <DataGrid.Columns>
             <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110" />

@@ -1,6 +1,5 @@
 using Domain.Interfaces;
 using Domain.Implementations;
-using Domain;
 
 namespace Infrastructure.Mock.Services;
 
@@ -8,23 +7,22 @@ public class MockDatabaseService : IDataService
 {
     private readonly Dictionary<string, OperationProgress> _operations = new()
     {
-        { "17517-PID-096-Setup", new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Setup, Machine = "Inner liner", Status = "", Progress = 0 } },
-        { "17517-PID-096-Running", new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Running, Machine = "Inner liner", Status = "", Progress = 42 } },
-        { "17517-PID-096-Teardown", new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Teardown, Machine = "Inner liner", Status = "", Progress = 0 } },
-        { "28340-CRC-011-Setup", new (){ WorkOrder = "28340-CRC-011 Rev.01-IdmRev-02-PA-03", Process = ProcessType.Setup, Machine = "Carcass", Status = "", Progress = 0 } },
-        { "28340-CRC-011-Running", new (){ WorkOrder = "28340-CRC-011 Rev.01-IdmRev-02-PA-03", Process = ProcessType.Running, Machine = "Carcass", Status = "", Progress = 75 } },
-        { "28340-CRC-011-Teardown", new (){ WorkOrder = "28340-CRC-011 Rev.01-IdmRev-02-PA-03", Process = ProcessType.Teardown, Machine = "Carcass", Status = "", Progress = 0 } },
-        { "39201-TEN-007-Setup", new (){ WorkOrder = "39201-TEN-007 Rev.03-IdmRev-01-PB-02", Process = ProcessType.Setup, Machine = "Tensil", Status = "", Progress = 100 } },
-        { "39201-TEN-007-Running", new (){ WorkOrder = "39201-TEN-007 Rev.03-IdmRev-01-PB-02", Process = ProcessType.Running, Machine = "Tensil", Status = "", Progress = 33 } },
-        { "39201-TEN-007-Teardown", new (){ WorkOrder = "39201-TEN-007 Rev.03-IdmRev-01-PB-02", Process = ProcessType.Teardown, Machine = "Tensil", Status = "", Progress = 0 } }
+        //{ "17517-PID-096-Setup", new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = OperationCode.Setup, Machine = "Inner liner", Status = "", Progress = 0 } },
+        //{ "17517-PID-096-Running", new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = OperationCode.Running, Machine = "Inner liner", Status = "", Progress = 42 } },
+        //{ "17517-PID-096-Teardown", new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = OperationCode.Teardown, Machine = "Inner liner", Status = "", Progress = 0 } },
+        //{ "28340-CRC-011-Setup", new (){ WorkOrder = "28340-CRC-011 Rev.01-IdmRev-02-PA-03", Process = OperationCode.Setup, Machine = "Carcass", Status = "", Progress = 0 } },
+        //{ "28340-CRC-011-Running", new (){ WorkOrder = "28340-CRC-011 Rev.01-IdmRev-02-PA-03", Process = OperationCode.Running, Machine = "Carcass", Status = "", Progress = 75 } },
+        //{ "28340-CRC-011-Teardown", new (){ WorkOrder = "28340-CRC-011 Rev.01-IdmRev-02-PA-03", Process = OperationCode.Teardown, Machine = "Carcass", Status = "", Progress = 0 } },
+        //{ "39201-TEN-007-Setup", new (){ WorkOrder = "39201-TEN-007 Rev.03-IdmRev-01-PB-02", Process = OperationCode.Setup, Machine = "Tensil", Status = "", Progress = 100 } },
+        //{ "39201-TEN-007-Running", new (){ WorkOrder = "39201-TEN-007 Rev.03-IdmRev-01-PB-02", Process = OperationCode.Running, Machine = "Tensil", Status = "", Progress = 33 } },
+        //{ "39201-TEN-007-Teardown", new (){ WorkOrder = "39201-TEN-007 Rev.03-IdmRev-01-PB-02", Process = OperationCode.Teardown, Machine = "Tensil", Status = "", Progress = 0 } }
     };
     private string GetKey(IOperation op) => $"{op.WorkOrder}-{op.Process}"; 
     
-    public Task<List<ITreeItem>> GetSidebarItems()
+    public Task<List<ITreeItem>> GetSidebarData()
     {
         var data = new List<FilterTreeItem>
         {
-            new (){ Title = "Home" },
             new ()
             {
                 Title = "Work orders",
@@ -51,9 +49,9 @@ public class MockDatabaseService : IDataService
                 Title = "Process",
                 Children =
                 {
-                    new FilterTreeItem { Title = ProcessType.Setup },
-                    new FilterTreeItem { Title = ProcessType.Running },
-                    new FilterTreeItem { Title = ProcessType.Teardown }
+                    //new FilterTreeItem { Title = OperationCode.Setup },
+                    //new FilterTreeItem { Title = OperationCode.Running },
+                    //new FilterTreeItem { Title = OperationCode.Teardown }
                 }
             },
         };
@@ -82,5 +80,34 @@ public class MockDatabaseService : IDataService
         
         return Task.CompletedTask;
     }
-    
+
+    public void Init()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task UpdateShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<List<IOperation>> GetOperationsMissingShopFloorData()
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task CreateShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task GetShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task DeleteShopFloorData(IOperation op)
+    {
+        throw new NotImplementedException();
+    }
 }

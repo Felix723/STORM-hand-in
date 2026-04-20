@@ -16,7 +16,16 @@ public partial class FilterTreeItem : ObservableObject, ITreeItem
     public void Click()
     {
         Selected = !Selected;
-        // Console.WriteLine($"Starting chain: CLick -> Selected = True -> OnSelectedChanged() -> OnRequestSelection.Invoke ");
+        SetChildrenSelected(Children, Selected);
+    }
+
+    private static void SetChildrenSelected(IEnumerable<ITreeItem> children, bool value)
+    {
+        foreach (var child in children)
+        {
+            child.Selected = value;
+            SetChildrenSelected(child.Children, value);
+        }
     }
 }
     // public Action<ITreeItem>? NotifyParent { get; set; }
