@@ -82,6 +82,12 @@ public class DatabaseService : IDataService
         b.OrderNo = operation.OrderNo;
         b.OperationNo = operation.OperationNo;
         b.PlantID = operation.PlantID;
+        b.OperationProgress = 1;
+        b.ActualOperationStartDate = new DateTime();
+        b.LastDeclarationDate = new DateTime();
+        b.TotalQuantityProduced = 42.0;
+        b.ActualResource = "actualResource";
+        b.Operation = operation;
         //context.update
         Context.ShopFloorData.Add(b);
         var r = await Context.SaveChangesAsync();
