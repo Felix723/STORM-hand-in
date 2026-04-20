@@ -71,7 +71,11 @@
             HorizontalAlignment="Stretch"
             Margin="5">
             <Button Content="Appearance" HorizontalAlignment="Left"/>
-            <Button Content="Mode" HorizontalAlignment="Right" Margin="5 0 0 0"/>
+            <Button 
+                Command="{Binding ClickInitCommand}"
+                Content="Init"
+                HorizontalAlignment="Right"
+                Margin="5 0 0 0"/>
         </StackPanel>
         <Border
             Grid.RowSpan="4"

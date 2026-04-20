@@ -57,7 +57,7 @@ public class DatabaseService : IDataService
             if (_p is null)
             {
                 System.Diagnostics.Debug.WriteLine("There is not corresponding Shopfloor data. Run Init again");
-                Init();
+                continue;
             }
             data.Add(OperationProgress.Build(op, _p));
         }
@@ -78,25 +78,49 @@ public class DatabaseService : IDataService
     }
     public async Task<ShopFloorData> CreateShopFloorData(Operation operation)
     {
-        var resourceData = Context.OrdersResourceData
-            .Where(r => r.OrderNo == operation.OrderNo && r.OperationNo == operation.OperationNo)
-            .FirstOrDefault();
+        // If this get called outside the normal init flow, then a gaurd: var alreadyTracked for that entity should be added
+        var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
+            .FirstOrDefault(e =>
+                e.Entity.OrderNo == operation.OrderNo &&
+                e.Entity.OperationNo == operation.OperationNo &&
+                e.Entity.PlantID == operation.PlantID);
+
+        if (alreadyTracked != null) return alreadyTracked.Entity;
+        // var resourceData =  Context.OrdersResourceData
+        //    .Where(r => r.OrderNo == operation.OrderNo && r.OperationNo == operation.OperationNo)
+        //    .FirstOrDefault();
 
         var sfd = new ShopFloorData
         {
             OrderNo                  = operation.OrderNo,
             OperationNo              = operation.OperationNo,
             PlantID                  = operation.PlantID,
-            OperationProgress        = 0,
-            ActualOperationStartDate = null,
-            LastDeclarationDate      = null,
+            OperationProgress        = 1,
+            ActualOperationStartDate = new DateTime(1753, 1, 1),
+            LastDeclarationDate      = new DateTime(1753, 1 ,1),
             TotalQuantityProduced    = 0.0,
-            ActualResource           = resourceData?.PrimaryResourceName ?? string.Empty,
-            Operation                = operation
+            //ActualResource           = resourceData?.PrimaryResourceName ?? string.Empty,
+            ActualResource = string.Empty,
+            ActualFamilyReel = null,
+            ActualReel = null,
+            //Operation = operation
         };
-
-        Context.ShopFloorData.Add(sfd);
-        var rows = await Context.SaveChangesAsync();
+        try
+        {
+            Context.ShopFloorData.Add(sfd);
+        } catch (Exception er)
+        {
+            System.Diagnostics.Debug.WriteLine("Hey!" + er);
+        }
+        var rows = -1;
+        try
+        {
+            rows = await Context.SaveChangesAsync();
+        } catch (Exception e)
+        {
+            System.Diagnostics.Debug.WriteLine("Hey!!" + e);
+        }
+       
 
         if (rows == 0)
             throw new Exception($"Could not create ShopFloorData for order {operation.OrderNo}");
@@ -113,8 +137,8 @@ public class DatabaseService : IDataService
 
         foreach (Operation op in ops)
         {
-            var _p = Context.ShopFloorData.Where(x => x.OrderNo == op.OrderNo).FirstOrDefault(); // progress for a operation
-            if (_p is null)
+            var exists = Context.ShopFloorData.Any(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo && x.PlantID == op.PlantID);
+            if (!exists)
             {
                 data.Add(op);
             }
@@ -143,7 +167,7 @@ public class DatabaseService : IDataService
         var missing =  await this.GetOperationsMissingShopFloorData();
         foreach(Operation op in missing)
         {
-            var _p = CreateShopFloorData(op);
+            var _p = await CreateShopFloorData(op);
 
         }
         System.Diagnostics.Debug.WriteLine("Hey i am going to sync all the Orders and their Operations and Shopfloor data");

@@ -81,5 +81,9 @@ public class MockDatabaseService : IDataService
         
         return Task.CompletedTask;
     }
-    
+
+    public void Init()
+    {
+        throw new NotImplementedException();
+    }
 }

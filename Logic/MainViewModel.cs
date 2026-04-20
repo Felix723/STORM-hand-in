@@ -17,21 +17,23 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<FilterTreeItem> FilterOptions { get; } = [];
 
     public ObservableCollection<OperationProgress> FilteredOperations { get; } = [];
+    private IDataService _service;
 
 
     public MainViewModel(IDataService mService)
     {
-        LoadDataAsync(mService);
+        _service = mService;
+        LoadDataAsync();
     }
 
     public MainViewModel() : this(new MockDatabaseService())
     {
     }
 
-    private async void LoadDataAsync(IDataService s)
+    private async void LoadDataAsync()
     {
 
-        var operations = await s.GetOperationsTableData();
+        var operations = await _service.GetOperationsTableData();
         _allOperations = operations;
         foreach (var op in operations) // TODO: make Register
         {
@@ -44,7 +46,7 @@ public partial class MainViewModel : ObservableObject
             FilteredOperations.Add(w);
         }
 
-        var sidebarItems = await s.GetSidebarItems();
+        var sidebarItems = await _service.GetSidebarItems();
         foreach (var item in sidebarItems)
         {
             var node = (FilterTreeItem)item;
@@ -94,5 +96,10 @@ public partial class MainViewModel : ObservableObject
                 child.Selected = false;
         }
         ApplyFilter();
+    }
+    [RelayCommand]
+    public void ClickInit(IDataService s)
+    {
+          _service.Init();
     }
 }
