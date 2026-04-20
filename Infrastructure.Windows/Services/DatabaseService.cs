@@ -78,28 +78,32 @@ public class DatabaseService : IDataService
     }
     public async Task<ShopFloorData> CreateShopFloorData(Operation operation)
     {
-        var b = new ShopFloorData();
-        b.OrderNo = operation.OrderNo;
-        b.OperationNo = operation.OperationNo;
-        b.PlantID = operation.PlantID;
-        b.OperationProgress = 1;
-        b.ActualOperationStartDate = new DateTime();
-        b.LastDeclarationDate = new DateTime();
-        b.TotalQuantityProduced = 42.0;
-        b.ActualResource = "actualResource";
-        b.Operation = operation;
-        //context.update
-        Context.ShopFloorData.Add(b);
-        var r = await Context.SaveChangesAsync();
-        if(r == 0)
+        var resourceData = Context.OrdersResourceData
+            .Where(r => r.OrderNo == operation.OrderNo && r.OperationNo == operation.OperationNo)
+            .FirstOrDefault();
+
+        var sfd = new ShopFloorData
         {
-            throw new Exception($"could not create shopfloordata from ${operation.OrderNo}");
-        }
-        return b;
+            OrderNo                  = operation.OrderNo,
+            OperationNo              = operation.OperationNo,
+            PlantID                  = operation.PlantID,
+            OperationProgress        = 0,
+            ActualOperationStartDate = null,
+            LastDeclarationDate      = null,
+            TotalQuantityProduced    = 0.0,
+            ActualResource           = resourceData?.PrimaryResourceName ?? string.Empty,
+            Operation                = operation
+        };
 
+        Context.ShopFloorData.Add(sfd);
+        var rows = await Context.SaveChangesAsync();
 
+        if (rows == 0)
+            throw new Exception($"Could not create ShopFloorData for order {operation.OrderNo}");
 
+        return sfd;
     }
+
 
     public Task<List<Operation>> GetOperationsMissingShopFloorData()
     {
