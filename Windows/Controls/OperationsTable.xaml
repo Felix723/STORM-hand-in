@@ -18,7 +18,12 @@
             FrozenColumnCount="1"
             Background="#F3F1F0"
             BorderThickness="0.5"
-            Margin="25,30,20,20" >
+            Margin="25,30,20,20"
+            Height="Auto"
+            Width="Auto"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            >
 
         <DataGrid.Columns>
             <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110" />

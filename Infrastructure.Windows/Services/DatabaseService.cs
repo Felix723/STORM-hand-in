@@ -1,9 +1,7 @@
 using Domain.Implementations;
 using Domain.Interfaces;
-using Domain;
 using Opcenter.Database;
 using Opcenter.Database.Models;
-using System.Text.RegularExpressions;
 
 namespace Infrastructure.Windows.Services;
 
@@ -21,7 +19,7 @@ public class DatabaseService : IDataService
 
     public async Task<List<ITreeItem>> GetSidebarItems()
     {
-        var tb = await this.GetOperationsTableData();
+        var tb = await this.GetOperationsTableData(); // TODO: optimize
         HashSet<string> workOrders = new(tb.Select(x => x.WorkOrder));
         HashSet<string> machines = new(tb.Select(x => x.Machine));
         HashSet<string> process = new(tb.Select(x => x.Process));
@@ -49,20 +47,13 @@ public class DatabaseService : IDataService
 
     public Task<List<IOperation>> GetOperationsTableData()
     {
-        var data = new List<OperationProgress>
-        {
-            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Setup, Machine = "Inner liner", Status = "", Progress = 0 },
-            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Running, Machine = "Inner liner", Status = "", Progress = 0 },
-            new (){ WorkOrder = "17517-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Teardown, Machine = "Inner liner", Status = "", Progress = 0 },
-            new (){ WorkOrder = "20005-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Setup, Machine = "Carcass", Status = "", Progress = 100 },
-            new (){ WorkOrder = "20005-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Running, Machine = "Carcass", Status = "", Progress = 67 },
-            new (){ WorkOrder = "20005-PID-096 Rev.02-IdmRev-01-PB-01", Process = ProcessType.Teardown, Machine = "Carcass", Status = "", Progress = 0 },
-        };
-        var d = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relavent));
+        List<OperationProgress> data = new();
         
-        foreach (Operation op in d)
+        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relavent));
+        
+        foreach (Operation op in ops)
         {
-            var _p = Context.ShopFloorData.Where(x => x.OrderNo == op.OrderNo).FirstOrDefault();
+            var _p = Context.ShopFloorData.Where(x => x.OrderNo == op.OrderNo).FirstOrDefault(); // progress for a operation
             if (_p is null)
             {
                 System.Diagnostics.Debug.WriteLine("There is not corresponding Shopfloor data. Run Init again");
@@ -73,9 +64,62 @@ public class DatabaseService : IDataService
 
         return Task.FromResult<List<IOperation>>([.. data]);
     }
+    public Task<ShopFloorData> GetShopFloorData(string orderNo)
+    {
+
+        var p = Context.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
+        if (p is null)
+        {
+            System.Diagnostics.Debug.WriteLine("There is not corresponding Shopfloor data. Run Init again");
+            Init();
+            //return Task.FromException<ShopFloorData>(new Exception($"order: ${orderNo} does not have ShopFloor data"));
+        }
+        return Task.FromResult<ShopFloorData>(p);
+    }
+    public async Task<ShopFloorData> CreateShopFloorData(Operation operation)
+    {
+        var b = new ShopFloorData();
+        b.OrderNo = operation.OrderNo;
+        b.OperationNo = operation.OperationNo;
+        b.PlantID = operation.PlantID;
+        //context.update
+        Context.ShopFloorData.Add(b);
+        var r = await Context.SaveChangesAsync();
+        if(r == 0)
+        {
+            throw new Exception($"could not create shopfloordata from ${operation.OrderNo}");
+        }
+        return b;
+
+
+
+    }
+
+    public Task<List<Operation>> GetOperationsMissingShopFloorData()
+    {
+        List<Operation> data = new();
+
+        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relavent));
+
+        foreach (Operation op in ops)
+        {
+            var _p = Context.ShopFloorData.Where(x => x.OrderNo == op.OrderNo).FirstOrDefault(); // progress for a operation
+            if (_p is null)
+            {
+                data.Add(op);
+            }
+
+        }
+        return Task.FromResult<List<Operation>>([.. data]);
+    }
+
+
+
 
     public Task UpdateOperation(IOperation missing_name)
     {
+        //Given some IOperation, make it compatible with Opcenter.database.models.ShopFloorData
+        //Context.Update
         throw new NotImplementedException();
     }
 
@@ -84,8 +128,14 @@ public class DatabaseService : IDataService
        var data = Context.Orders.Where(o => o.OrderNo.StartsWith(criteria)).ToList();
        return Task.FromResult(data);
     }
-    public void Init()
+    public async void Init()
     {
+        var missing =  await this.GetOperationsMissingShopFloorData();
+        foreach(Operation op in missing)
+        {
+            var _p = CreateShopFloorData(op);
+
+        }
         System.Diagnostics.Debug.WriteLine("Hey i am going to sync all the Orders and their Operations and Shopfloor data");
         //var count = 
         //Check Orders table --> see count
