@@ -1,3 +1,4 @@
+using Domain;
 using Domain.Implementations;
 using Domain.Interfaces;
 using Opcenter.Database;
@@ -22,7 +23,10 @@ public class DatabaseService : IDataService
         var tb = await this.GetOperationsTableData(); // TODO: optimize
         HashSet<string> workOrders = new(tb.Select(x => x.WorkOrder));
         HashSet<string> machines = new(tb.Select(x => x.Machine));
-        HashSet<string> process = new(tb.Select(x => x.Process));
+        HashSet<string> process = new();
+        process.Add(nameof(OperationCode.Setup));
+        process.Add(nameof(OperationCode.Running));
+        process.Add(nameof(OperationCode.Teardown));
         HashSet<string> status = new(tb.Select(x => x.Status));
         //In case of duplicates in any of the above, check for case sensitivity or whitespace
 
@@ -53,7 +57,7 @@ public class DatabaseService : IDataService
         
         foreach (Operation op in ops)
         {
-            var _p = Context.ShopFloorData.Where(x => x.OrderNo == op.OrderNo).FirstOrDefault(); // progress for a operation
+            var _p = Context.ShopFloorData.Where(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo).FirstOrDefault(); // progress for a operation
             if (_p is null)
             {
                 System.Diagnostics.Debug.WriteLine("There is not corresponding Shopfloor data. Run Init again");
@@ -64,7 +68,7 @@ public class DatabaseService : IDataService
 
         return Task.FromResult<List<IOperation>>([.. data]);
     }
-    public Task<ShopFloorData> GetShopFloorData(string orderNo)
+    public Task<ShopFloorData> GetShopFloorData(string orderNo) // add operationcode
     {
 
         var p = Context.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
@@ -129,30 +133,41 @@ public class DatabaseService : IDataService
     }
     public async Task UpdateShopFloorData(IOperation operation)
     {
-        //ShopFloorData spf = new();
-        var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
-            .FirstOrDefault(e =>
-                e.Entity.OrderNo == operation.WorkOrder);
-
-         
-        if (alreadyTracked != null)
+        if (operation.Process == OperationCode.Running)
         {
-            try
-            {
-                alreadyTracked.Entity.OperationProgress = operation.Progress;
-                System.Diagnostics.Debug.WriteLine("We was tracking");
-                await Context.SaveChangesAsync();
+            throw new Exception("STORM does not concernt itself with the running progress, only Setup and Teardown"); // TODO: handle in the UI
+            return;
+        }
+        else
+        {
+            //ShopFloorData spf = new();
+            var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
+                .FirstOrDefault(e =>
+                    e.Entity.OrderNo == operation.WorkOrder &&
+                    e.Entity.OperationNo == (int)operation.Process);
 
-            } catch(Exception e)
+
+            if (alreadyTracked != null)
             {
-                System.Diagnostics.Debug.WriteLine($"We was tracking but errored ${e}");
+                try
+                {
+                    alreadyTracked.Entity.OperationProgress = operation.Progress;
+                    System.Diagnostics.Debug.WriteLine("We was tracking");
+                    await Context.SaveChangesAsync();
+
+                }
+                catch (Exception e)
+                {
+                    System.Diagnostics.Debug.WriteLine($"We was tracking but errored ${e}");
+                }
+
+                //return alreadyTracked.Entity;
             }
-
-            //return alreadyTracked.Entity;
-        } else
-        {
-            System.Diagnostics.Debug.WriteLine("We NO tracking");
-            //return spf;
+            else
+            {
+                System.Diagnostics.Debug.WriteLine("We NO tracking"); // TODO: systemize what is tracked and what is not. 
+                //return spf;
+            }
         }
     }
 

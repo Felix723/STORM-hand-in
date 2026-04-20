@@ -1,4 +1,4 @@
-namespace Domain;
+namespace Domain.Interfaces;
 
 public static class ProcessType
 {

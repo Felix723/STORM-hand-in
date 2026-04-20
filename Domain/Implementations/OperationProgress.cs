@@ -8,7 +8,7 @@ namespace Domain.Implementations;
 public partial class OperationProgress : ObservableObject, IOperation
 {
     [ObservableProperty] public string _workOrder = "";
-    public string Process { get; set; }
+    public OperationCode Process { get; set; } = OperationCode.None;
     public string Machine { get; set; }
     [ObservableProperty] public string _status = "Pending";
     [ObservableProperty] public int _progress = -1;
@@ -46,7 +46,7 @@ public partial class OperationProgress : ObservableObject, IOperation
         {
             WorkOrder = orderNo,
             Machine = sp,
-            Process = operationDescription,
+            Process = OperationCode.None,
             Progress = 10
         };
         return build;
@@ -59,7 +59,8 @@ public partial class OperationProgress : ObservableObject, IOperation
         {
             WorkOrder = op.OrderNo.Trim(),
             Machine = sp.Trim(),
-            Process = op.OperationDescription.Trim() ?? "well",
+            Process = Enum.IsDefined(typeof(OperationCode), op.OperationNo)
+            ? (OperationCode)op.OperationNo : OperationCode.None,
             Progress = sf?.OperationProgress ?? 67
         };
         return build;
