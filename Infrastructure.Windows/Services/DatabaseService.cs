@@ -8,10 +8,12 @@ namespace Infrastructure.Windows.Services;
 
 public sealed class DatabaseService : IDataService
 {
+    private static DbHelper DbHelper = new DbHelper("Server=VW018200;Database=OpcenterMasterDb;Trusted_Connection=True;TrustServerCertificate=True;");
     private static DatabaseService instance = new DatabaseService();
-    private readonly string relevant = "19603-PID-404";
-    public static DbHelper DbHelper = new DbHelper("Server=VW018200;Database=OpcenterMasterDb;Trusted_Connection=True;TrustServerCertificate=True;");
+    
+    public readonly string relevant = "19603-PID-404";
     public MasterDbContext Context = DbHelper.CreateMasterDbContext();
+
 
     private DatabaseService() { }
     public static DatabaseService Instance

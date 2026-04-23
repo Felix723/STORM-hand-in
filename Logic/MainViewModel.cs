@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Domain.Implementations;
 using Domain.Interfaces;
+using Infrastructure.Mock.Services;
 using Infrastructure.Windows.Services;
 
 namespace Logic;
@@ -18,21 +19,21 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<OperationProgress> FilteredOperations { get; } = [];
 
+    private readonly IDataService _service;
 
-    public MainViewModel()
+
+    public MainViewModel(IDataService service)
     {
+        _service = service;
         LoadDataAsync();
     }
-
-    public MainViewModel(IDataService mock)
-    {
-    }
+    public MainViewModel() : this(new MockDatabaseService()) { }
 
     private async void LoadDataAsync()
     {
         _allOperations.Clear();
         FilteredOperations.Clear();
-        var operations = await DatabaseService.Instance.GetOperationsTableData();
+        var operations = await _service.GetOperationsTableData();
         _allOperations = operations;
         foreach (var op in operations) // TODO: make Register
         {
@@ -41,12 +42,12 @@ public partial class MainViewModel : ObservableObject
             {
                 //TODO: only fire if property is relevant for the database.
                 System.Diagnostics.Debug.WriteLine("The delegate fires services operation");
-                DatabaseService.Instance.UpdateShopFloorData(w);
+                _service.UpdateShopFloorData(w);
             };
             FilteredOperations.Add(w);
         }
         FilterOptions.Clear();
-        var sidebarItems = await DatabaseService.Instance.GetSidebarData();
+        var sidebarItems = await _service.GetSidebarData();
         foreach (var item in sidebarItems)
         {
             var node = (FilterTreeItem)item;
@@ -100,7 +101,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public void ClickInit(IDataService s)
     {
-        DatabaseService.Instance.Init();
+        _service.Init();
         LoadDataAsync();
     }
 }
