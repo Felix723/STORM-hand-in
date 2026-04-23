@@ -3,6 +3,7 @@ using Domain.Implementations;
 using Domain.Interfaces;
 using Opcenter.Database;
 using Opcenter.Database.Models;
+using System.Net.Mail;
 
 namespace Infrastructure.Windows.Services;
 
@@ -12,7 +13,7 @@ public sealed class DatabaseService : IDataService
     private static DatabaseService instance = new DatabaseService();
     
     public readonly string relevant = "19603-PID-404";
-    public MasterDbContext Context = DbHelper.CreateMasterDbContext();
+    private MasterDbContext CreateContext => DbHelper.CreateMasterDbContext();
 
 
     private DatabaseService() { }
@@ -23,8 +24,6 @@ public sealed class DatabaseService : IDataService
             instance ??= new DatabaseService(); // artifact, can be safely removed
             return instance;
         }
-        //DbHelper = new DbHelper("Server=VW018200;Database=OpcenterMasterDb;Trusted_Connection=True;TrustServerCertificate=True;");
-        //Context = DbHelper.CreateMasterDbContext();
     }
 
     public async Task<List<ITreeItem>> GetSidebarData()
@@ -60,18 +59,15 @@ public sealed class DatabaseService : IDataService
 
     public Task<List<IOperation>> GetOperationsTableData()
     {
+        using var ctx = CreateContext;
         List<OperationProgress> data = new();
         
-        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
+        var ops = ctx.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
         
         foreach (Operation op in ops)
         {
-            var _p = Context.ShopFloorData.Where(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo).FirstOrDefault(); // progress for a operation
-            if (_p is null)
-            {
-                System.Diagnostics.Debug.WriteLine("There is not corresponding Shopfloor data. Run Init again");
-                continue;
-            }
+            var _p = ctx.ShopFloorData.Where(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo).FirstOrDefault(); // progress for a operation
+            if (_p is null) continue;
             data.Add(OperationProgress.Build(op, _p));
         }
 
@@ -79,8 +75,8 @@ public sealed class DatabaseService : IDataService
     }
     public Task<ShopFloorData> GetShopFloorData(string orderNo) // add operationcode
     {
-
-        var p = Context.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
+        using var ctx = CreateContext;
+        var p = ctx.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
         if (p is null)
         {
             System.Diagnostics.Debug.WriteLine("There is not corresponding Shopfloor data. Run Init again");
@@ -91,15 +87,8 @@ public sealed class DatabaseService : IDataService
     }
     private async Task<ShopFloorData> CreateShopFloor(Operation operation)
     {
-        // If this get called outside the normal init flow, then a gaurd: var alreadyTracked for that entity should be added
-        var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
-            .FirstOrDefault(e =>
-                e.Entity.OrderNo == operation.OrderNo &&
-                e.Entity.OperationNo == operation.OperationNo &&
-                e.Entity.PlantID == operation.PlantID);
-
-        if (alreadyTracked != null) return alreadyTracked.Entity;
-        // var resourceData =  Context.OrdersResourceData
+        using var ctx = CreateContext;
+        // var resourceData =  ctx.OrdersResourceData
         //    .Where(r => r.OrderNo == operation.OrderNo && r.OperationNo == operation.OperationNo)
         //    .FirstOrDefault();
 
@@ -120,7 +109,7 @@ public sealed class DatabaseService : IDataService
         };
         try
         {
-            Context.ShopFloorData.Add(sfd);
+            ctx.ShopFloorData.Add(sfd);
         } catch (Exception er)
         {
             System.Diagnostics.Debug.WriteLine("Hey!" + er);
@@ -128,7 +117,7 @@ public sealed class DatabaseService : IDataService
         var rows = -1;
         try
         {
-            rows = await Context.SaveChangesAsync();
+            rows = await ctx.SaveChangesAsync();
         } catch (Exception e)
         {
             System.Diagnostics.Debug.WriteLine("Hey!!" + e);
@@ -142,85 +131,37 @@ public sealed class DatabaseService : IDataService
     }
     public async Task UpdateShopFloorData(IOperation operation)
     {
-        if (operation.Process == OperationCode.Running)
-        {
-            throw new Exception("STORM does not concernt itself with the running progress, only Setup and Teardown"); // TODO: handle in the UI
-            return;
-        }
-        else
-        {
-            //ShopFloorData spf = new();
-            var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
-                .FirstOrDefault(e =>
-                    e.Entity.OrderNo == operation.WorkOrder &&
-                    e.Entity.OperationNo == (int)operation.Process);
-
-
-            if (alreadyTracked != null)
-            {
-                try
-                {
-                    alreadyTracked.Entity.OperationProgress = operation.Progress;
-                    System.Diagnostics.Debug.WriteLine("We was tracking");
-                    await Context.SaveChangesAsync();
-
-                }
-                catch (Exception e)
-                {
-                    System.Diagnostics.Debug.WriteLine($"We was tracking but errored ${e}");
-                }
-
-                //return alreadyTracked.Entity;
-            }
-            else
-            {
-                System.Diagnostics.Debug.WriteLine("We NO tracking"); // TODO: systemize what is tracked and what is not. 
-                //return spf;
-            }
-        }
+        using var ctx = CreateContext;
+        var sfd = ctx.ShopFloorData.FirstOrDefault(x =>
+            x.OrderNo == operation.WorkOrder &&
+            x.OperationNo == (int)operation.Progress);
+        if (sfd is null) return;
+        sfd.OperationProgress = operation.Progress;
+        await ctx.SaveChangesAsync();
     }
 
     public async Task DeleteShopFloorData(IOperation operation)
     {
-        var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
-            .FirstOrDefault(e =>
-                e.Entity.OrderNo == operation.WorkOrder);
+        using var ctx = CreateContext;
+        var tbd = ctx.ShopFloorData.FirstOrDefault(x =>
+            x.OrderNo == operation.WorkOrder &&
+            x.OperationNo== (int)operation.Progress);
 
-
-        if (alreadyTracked != null)
-        {
-            try
-            {
-                alreadyTracked.Entity.OperationProgress = operation.Progress;
-                System.Diagnostics.Debug.WriteLine("We was tracking");
-                await Context.SaveChangesAsync();
-
-            }
-            catch (Exception e)
-            {
-                System.Diagnostics.Debug.WriteLine($"We was tracking but errored ${e}");
-            }
-
-            //return alreadyTracked.Entity;
-        }
-        else
-        {
-            System.Diagnostics.Debug.WriteLine("We NO tracking");
-            //return spf;
-        }
+        ctx.Remove(tbd);
     }
 
 
 
     private Task<List<Operation>> GetOperationsMissingShopFloor()
     {
+        using var ctx = CreateContext;
         List<Operation> data = new();
 
-        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
+        var ops = ctx.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
 
         foreach (Operation op in ops)
         {
-            var exists = Context.ShopFloorData.Any(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo && x.PlantID == op.PlantID);
+            var exists = ctx.ShopFloorData.Any(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo && x.PlantID == op.PlantID);
             if (!exists)
             {
                 data.Add(op);
@@ -243,7 +184,8 @@ public sealed class DatabaseService : IDataService
 
     private Task GetOrdersBy(string criteria)
     {
-       var data = Context.Orders.Where(o => o.OrderNo.StartsWith(criteria)).ToList();
+        using var ctx = CreateContext;
+        var data = ctx.Orders.Where(o => o.OrderNo.StartsWith(criteria)).ToList();
        return Task.FromResult(data);
     }
     public async void Init()
