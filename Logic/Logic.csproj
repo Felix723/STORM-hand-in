@@ -14,6 +14,7 @@
     <ItemGroup>
       <ProjectReference Include="..\Domain\Domain.csproj" />
       <ProjectReference Include="..\Infrastructure.Mock\Infrastructure.Mock.csproj" />
+	  <ProjectReference Include="..\Infrastructure.Windows\Infrastructure.Windows.csproj" />
     </ItemGroup>
 
 </Project>

@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Domain.Implementations;
 using Domain.Interfaces;
-using Infrastructure.Mock.Services;
+using Infrastructure.Windows.Services;
 
 namespace Logic;
 
@@ -17,16 +17,14 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<FilterTreeItem> FilterOptions { get; } = [];
 
     public ObservableCollection<OperationProgress> FilteredOperations { get; } = [];
-    private IDataService _service;
 
 
-    public MainViewModel(IDataService mService)
+    public MainViewModel()
     {
-        _service = mService;
         LoadDataAsync();
     }
 
-    public MainViewModel() : this(new MockDatabaseService())
+    public MainViewModel(IDataService mock)
     {
     }
 
@@ -34,7 +32,7 @@ public partial class MainViewModel : ObservableObject
     {
         _allOperations.Clear();
         FilteredOperations.Clear();
-        var operations = await _service.GetOperationsTableData();
+        var operations = await DatabaseService.Instance.GetOperationsTableData();
         _allOperations = operations;
         foreach (var op in operations) // TODO: make Register
         {
@@ -43,12 +41,12 @@ public partial class MainViewModel : ObservableObject
             {
                 //TODO: only fire if property is relevant for the database.
                 System.Diagnostics.Debug.WriteLine("The delegate fires services operation");
-                _service.UpdateShopFloorData(w);
+                DatabaseService.Instance.UpdateShopFloorData(w);
             };
             FilteredOperations.Add(w);
         }
         FilterOptions.Clear();
-        var sidebarItems = await _service.GetSidebarData();
+        var sidebarItems = await DatabaseService.Instance.GetSidebarData();
         foreach (var item in sidebarItems)
         {
             var node = (FilterTreeItem)item;
@@ -102,7 +100,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     public void ClickInit(IDataService s)
     {
-          _service.Init();
+        DatabaseService.Instance.Init();
         LoadDataAsync();
     }
 }

@@ -6,16 +6,23 @@ using Opcenter.Database.Models;
 
 namespace Infrastructure.Windows.Services;
 
-public class DatabaseService : IDataService
+public sealed class DatabaseService : IDataService
 {
+    private static DatabaseService instance = new DatabaseService();
     private readonly string relevant = "19603-PID-404";
-    public static DbHelper DbHelper { get; private set; }
-    public MasterDbContext Context { get; private set; }
-    
-    public DatabaseService()
+    public static DbHelper DbHelper = new DbHelper("Server=VW018200;Database=OpcenterMasterDb;Trusted_Connection=True;TrustServerCertificate=True;");
+    public MasterDbContext Context = DbHelper.CreateMasterDbContext();
+
+    private DatabaseService() { }
+    public static DatabaseService Instance
     {
-        DbHelper = new DbHelper("Server=VW018200;Database=OpcenterMasterDb;Trusted_Connection=True;TrustServerCertificate=True;");
-        Context = DbHelper.CreateMasterDbContext();
+        get
+        {
+            instance ??= new DatabaseService(); // artifact, can be safely removed
+            return instance;
+        }
+        //DbHelper = new DbHelper("Server=VW018200;Database=OpcenterMasterDb;Trusted_Connection=True;TrustServerCertificate=True;");
+        //Context = DbHelper.CreateMasterDbContext();
     }
 
     public async Task<List<ITreeItem>> GetSidebarData()

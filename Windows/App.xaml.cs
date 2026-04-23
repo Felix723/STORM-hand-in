@@ -14,7 +14,7 @@ namespace Windows
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            var vm = new MainViewModel(new DatabaseService());
+            var vm = new MainViewModel();
             var mainWindow = new MainWindow
             {
                 DataContext = vm
