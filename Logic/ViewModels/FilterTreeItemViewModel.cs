@@ -5,22 +5,13 @@ using Domain.Interfaces;
 
 namespace Logic.ViewModels;
 
-public partial class FilterTreeItemViewModel : ObservableObject
+public partial class FilterTreeItemViewModel : ObservableObject, ITreeItem
 {
-    public string Title { get; }
-    public List<FilterTreeItemViewModel> Children { get; }
+    public string Title { get; set; }
+    public List<ITreeItem> Children { get; set; } = [];
 
     [ObservableProperty]
     private bool _selected;
-
-    public FilterTreeItemViewModel(FilterItemDto source)
-    {
-        Title = source.Title;
-        Children = source.Children
-            .Cast<FilterItemDto>()
-            .Select(c => new FilterTreeItemViewModel(c))
-            .ToList();
-    }
 
     [RelayCommand]
     public void Click()
@@ -29,7 +20,7 @@ public partial class FilterTreeItemViewModel : ObservableObject
         SetChildrenSelected(Children, Selected);
     }
 
-    private static void SetChildrenSelected(IEnumerable<FilterTreeItemViewModel> children, bool value)
+    private static void SetChildrenSelected(IEnumerable<ITreeItem> children, bool value)
     {
         foreach (var child in children)
         {

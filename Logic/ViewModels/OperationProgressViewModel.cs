@@ -1,22 +1,16 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Domain;
+using Opcenter.Database.Models;
 using Domain.Interfaces;
 
 namespace Logic.ViewModels;
 
-public partial class OperationProgressViewModel : ObservableObject
+public partial class OperationProgressViewModel : ObservableObject, IOperation
 {
-    private readonly OperationDto _source;
 
-    public OperationProgressViewModel(OperationDto source)
-    {
-        _source = source;
-        _progress = source.Progress;
-    }
-
-    public string WorkOrder => _source.WorkOrder;
-    public OperationCode Process => _source.Process;
-    public string Machine => _source.Machine;
+    public string WorkOrder { get; set; } = string.Empty;
+    public OperationCode Process { get; set; } = OperationCode.None;
+    public string Machine { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Status))]
@@ -30,7 +24,20 @@ public partial class OperationProgressViewModel : ObservableObject
     };
 
     /// <summary>Returns an updated DTO with the current Progress for persistence.</summary>
-    public OperationDto ToDto() => _source with { Progress = Progress };
+    public static OperationProgressViewModel Build(Operation op, ShopFloorData? sf)
+    {
+        var sp = op.OperationName.Split(op.OperationDescription).First();
+        OperationProgressViewModel build = new OperationProgressViewModel
+        {
+            WorkOrder = op.OrderNo.Trim(),
+            Machine = sp.Trim(),
+            Process = Enum.IsDefined(typeof(OperationCode), op.OperationNo)
+            ? (OperationCode)op.OperationNo : OperationCode.None,
+            Progress = sf?.OperationProgress ?? 67
+        };
+        return build;
+    }
+
 
     public override string ToString() => WorkOrder + Process + Machine + Status + Progress;
 }

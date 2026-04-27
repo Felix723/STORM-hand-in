@@ -1,5 +1,6 @@
 using Domain;
 using Domain.Interfaces;
+using Logic.ViewModels;
 using Opcenter.Database;
 using Opcenter.Database.Models;
 
@@ -24,7 +25,7 @@ public sealed class DatabaseService : IDataService
         }
     }
 
-    public async Task<List<FilterItemDto>> GetSidebarData()
+    public async Task<List<ITreeItem>> GetSidebarData()
     {
         var tb = await this.GetOperationsTableData();
         HashSet<string> workOrders = new(tb.Select(x => x.WorkOrder));
@@ -35,17 +36,17 @@ public sealed class DatabaseService : IDataService
         process.Add(nameof(OperationCode.Teardown));
         HashSet<string> status = new(tb.Select(x => x.Status));
 
-        static FilterItemDto MakeGroup(string title, HashSet<string> uniques) =>
+        static FilterTreeItemViewModel MakeGroup(string title, HashSet<string> uniques) =>
             new()
             {
                 Title = title,
                 Children = uniques
                     .Order()
-                    .Select(v => (ITreeItem)new FilterItemDto { Title = v })
+                    .Select(v => (ITreeItem)new FilterTreeItemViewModel { Title = v })
                     .ToList()
             };
 
-        var data = new List<FilterItemDto>
+        var data = new List<FilterTreeItemViewModel>
         {
             MakeGroup("Work Orders", workOrders),
             MakeGroup("Machines", machines),
@@ -53,45 +54,33 @@ public sealed class DatabaseService : IDataService
             MakeGroup("Status", status)
         };
 
-        return await Task.FromResult(data);
+        return await Task.FromResult<List<ITreeItem>>([.. data]);
     }
 
-    public Task<List<OperationDto>> GetOperationsTableData()
+    public Task<List<IOperation>> GetOperationsTableData()
     {
         using var ctx = CreateContext;
-        var data = new List<OperationDto>();
+        var data = new List<IOperation>();
         
         var ops = ctx.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
         
         foreach (Operation op in ops)
         {
-            var shopFloor = ctx.ShopFloorData
+            var _spf = ctx.ShopFloorData
                 .Where(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo)
                 .FirstOrDefault();
 
-            if (shopFloor is null)
+            if (_spf is null)
             {
                 System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
                 continue;
             }
-            data.Add(Build(op, shopFloor));
+            data.Add(OperationProgressViewModel.Build(op, _spf));
         }
 
         return Task.FromResult(data);
     }
 
-    private static OperationDto Build(Operation op, ShopFloorData sf)
-    {
-        var machine = op.OperationName.Split(op.OperationDescription).First();
-        return new OperationDto
-        {
-            WorkOrder = op.OrderNo.Trim(),
-            Machine   = machine.Trim(),
-            Process   = Enum.IsDefined(typeof(OperationCode), op.OperationNo)
-                        ? (OperationCode)op.OperationNo : OperationCode.None,
-            Progress  = sf.OperationProgress
-        };
-    }
 
     public Task<ShopFloorData> GetShopFloorDataByOrder(string orderNo)
     {
@@ -147,46 +136,25 @@ public sealed class DatabaseService : IDataService
         return sfd;
     }
 
-    public async Task UpdateShopFloorData(OperationDto op)
+    public async Task UpdateShopFloorData(IOperation op)
     {
         using var ctx = CreateContext;
-        if (op.Process == OperationCode.Running)
-        {
-            throw new Exception("STORM does not concern itself with running progress, only Setup and Teardown");
-        }
-
-        var alreadyTracked = ctx.ChangeTracker.Entries<ShopFloorData>()
-            .FirstOrDefault(e =>
-                e.Entity.OrderNo == op.WorkOrder &&
-                e.Entity.OperationNo == (int)op.Process);
-
-        if (alreadyTracked != null)
-        {
-            try
-            {
-                alreadyTracked.Entity.OperationProgress = op.Progress;
-                System.Diagnostics.Debug.WriteLine("We was tracking");
-                await ctx.SaveChangesAsync();
-            }
-            catch (Exception e)
-            {
-                System.Diagnostics.Debug.WriteLine($"We was tracking but errored ${e}");
-            }
-        }
-        else
-        {
-            System.Diagnostics.Debug.WriteLine("We NO tracking");
-        }
+        var sfd = ctx.ShopFloorData.FirstOrDefault(x =>
+            x.OrderNo == op.WorkOrder &&
+            x.OperationNo == (int)op.Process);
+        if (sfd is null) return;
+        sfd.OperationProgress = op.Progress;
+        await ctx.SaveChangesAsync();
     }
 
-    public async Task DeleteShopFloorData(OperationDto op)
+    public async Task DeleteShopFloorData(IOperation op)
     {
         using var ctx = CreateContext;
 
         var tbd = ctx.ShopFloorData.FirstOrDefault(x =>
         x.OrderNo == op.WorkOrder &&
-        x.OperationNo == (int)op.Progress);
-
+        x.OperationNo == (int)op.Process);
+        if(tbd is null) return;
         ctx.Remove(tbd);
     }
 
@@ -209,17 +177,15 @@ public sealed class DatabaseService : IDataService
         return Task.FromResult(data);
     }
 
-    public async Task<List<OperationDto>> GetOperationsMissingShopFloorData()
+    public async Task<List<IOperation>> GetOperationsMissingShopFloorData()
     {
+        List<IOperation> data = new();
         var missing = await this.GetOperationsMissingShopFloor();
-        return missing
-            .Select(op => Build(op, new ShopFloorData
-            {
-                OrderNo   = op.OrderNo,
-                OperationNo = op.OperationNo,
-                OperationProgress = 0
-            }))
-            .ToList();
+        foreach (var op in missing)
+        {
+            data.Add(OperationProgressViewModel.Build(op, null));
+        }
+        return data;
     }
 
     public async void Init()
@@ -231,6 +197,6 @@ public sealed class DatabaseService : IDataService
         System.Diagnostics.Debug.WriteLine("Synced Orders, Operations and ShopFloor data");
     }
 
-    public Task CreateShopFloorData(OperationDto op) => throw new NotImplementedException();
-    public Task GetShopFloorData(OperationDto op)    => throw new NotImplementedException();
+    public Task CreateShopFloorData(IOperation op) => throw new NotImplementedException();
+    public Task GetShopFloorData(IOperation op)    => throw new NotImplementedException();
 }

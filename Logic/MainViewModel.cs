@@ -11,7 +11,7 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _searchText = "";
 
-    private List<OperationProgressViewModel> _allOperations = [];
+    private List<IOperation> _allOperations = [];
 
     public ObservableCollection<FilterTreeItemViewModel> FilterOptions { get; } = [];
 
@@ -24,6 +24,7 @@ public partial class MainViewModel : ObservableObject
         _service = service;
         LoadDataAsync();
     }
+    //public MainViewModel() : this(new MockDatabaseService()) { }
 
     private async void LoadDataAsync()
     {
@@ -31,26 +32,26 @@ public partial class MainViewModel : ObservableObject
         FilteredOperations.Clear();
 
         var operations = await _service.GetOperationsTableData();
-        foreach (var dto in operations)
+        _allOperations = operations;
+        foreach (var op in operations)
         {
-            var vm = new OperationProgressViewModel(dto);
+            var vm = (OperationProgressViewModel)op;
             vm.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(OperationProgressViewModel.Progress))
                 {
                     System.Diagnostics.Debug.WriteLine("Persisting progress change");
-                    _service.UpdateShopFloorData(vm.ToDto());
+                    _service.UpdateShopFloorData(vm);
                 }
             };
-            _allOperations.Add(vm);
             FilteredOperations.Add(vm);
         }
 
         FilterOptions.Clear();
         var sidebarItems = await _service.GetSidebarData();
-        foreach (var dto in sidebarItems)
+        foreach (var item in sidebarItems)
         {
-            var node = new FilterTreeItemViewModel(dto);
+            var node = (FilterTreeItemViewModel) item;
             RegisterPropertyChanged(node);
             FilterOptions.Add(node);
         }
@@ -60,7 +61,7 @@ public partial class MainViewModel : ObservableObject
     {
         item.PropertyChanged += (_, _) => ApplyFilter();
         foreach (var child in item.Children)
-            RegisterPropertyChanged(child);
+            RegisterPropertyChanged((FilterTreeItemViewModel)child);
     }
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
@@ -72,7 +73,7 @@ public partial class MainViewModel : ObservableObject
             .Where(c => c.Selected)
             .ToList();
 
-        IEnumerable<OperationProgressViewModel> filtered = selectedLeaves.Count == 0
+        IEnumerable<IOperation> filtered = selectedLeaves.Count == 0
             ? _allOperations
             : _allOperations.Where(op =>
                 selectedLeaves.Any(f => op.ToString()!.Contains(f.Title, StringComparison.CurrentCultureIgnoreCase)));
@@ -83,7 +84,7 @@ public partial class MainViewModel : ObservableObject
 
         FilteredOperations.Clear();
         foreach (var op in filtered)
-            FilteredOperations.Add(op);
+            FilteredOperations.Add((OperationProgressViewModel)op);
     }
 
     [RelayCommand]
