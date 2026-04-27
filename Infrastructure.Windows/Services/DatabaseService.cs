@@ -11,7 +11,7 @@ public sealed class DatabaseService : IDataService
     private static DatabaseService instance = new DatabaseService();
     
     public readonly string relevant = "19603-PID-404";
-    public MasterDbContext Context = DbHelper.CreateMasterDbContext();
+    private MasterDbContext CreateContext => DbHelper.CreateDefaultMasterDbContext();
 
 
     private DatabaseService() { }
@@ -58,13 +58,14 @@ public sealed class DatabaseService : IDataService
 
     public Task<List<OperationDto>> GetOperationsTableData()
     {
+        using var ctx = CreateContext;
         var data = new List<OperationDto>();
         
-        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
+        var ops = ctx.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
         
         foreach (Operation op in ops)
         {
-            var shopFloor = Context.ShopFloorData
+            var shopFloor = ctx.ShopFloorData
                 .Where(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo)
                 .FirstOrDefault();
 
@@ -94,7 +95,8 @@ public sealed class DatabaseService : IDataService
 
     public Task<ShopFloorData> GetShopFloorDataByOrder(string orderNo)
     {
-        var p = Context.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
+        using var ctx = CreateContext;
+        var p = ctx.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
         if (p is null)
         {
             System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
@@ -105,13 +107,7 @@ public sealed class DatabaseService : IDataService
 
     private async Task<ShopFloorData> CreateShopFloor(Operation operation)
     {
-        var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
-            .FirstOrDefault(e =>
-                e.Entity.OrderNo == operation.OrderNo &&
-                e.Entity.OperationNo == operation.OperationNo &&
-                e.Entity.PlantID == operation.PlantID);
-
-        if (alreadyTracked != null) return alreadyTracked.Entity;
+        using var ctx = CreateContext;
 
         var sfd = new ShopFloorData
         {
@@ -128,7 +124,7 @@ public sealed class DatabaseService : IDataService
         };
         try
         {
-            Context.ShopFloorData.Add(sfd);
+            ctx.ShopFloorData.Add(sfd);
         }
         catch (Exception er)
         {
@@ -138,7 +134,7 @@ public sealed class DatabaseService : IDataService
         var rows = -1;
         try
         {
-            rows = await Context.SaveChangesAsync();
+            rows = await ctx.SaveChangesAsync();
         }
         catch (Exception e)
         {
@@ -153,12 +149,13 @@ public sealed class DatabaseService : IDataService
 
     public async Task UpdateShopFloorData(OperationDto op)
     {
+        using var ctx = CreateContext;
         if (op.Process == OperationCode.Running)
         {
             throw new Exception("STORM does not concern itself with running progress, only Setup and Teardown");
         }
 
-        var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
+        var alreadyTracked = ctx.ChangeTracker.Entries<ShopFloorData>()
             .FirstOrDefault(e =>
                 e.Entity.OrderNo == op.WorkOrder &&
                 e.Entity.OperationNo == (int)op.Process);
@@ -169,7 +166,7 @@ public sealed class DatabaseService : IDataService
             {
                 alreadyTracked.Entity.OperationProgress = op.Progress;
                 System.Diagnostics.Debug.WriteLine("We was tracking");
-                await Context.SaveChangesAsync();
+                await ctx.SaveChangesAsync();
             }
             catch (Exception e)
             {
@@ -184,36 +181,24 @@ public sealed class DatabaseService : IDataService
 
     public async Task DeleteShopFloorData(OperationDto op)
     {
-        var alreadyTracked = Context.ChangeTracker.Entries<ShopFloorData>()
-            .FirstOrDefault(e => e.Entity.OrderNo == op.WorkOrder);
+        using var ctx = CreateContext;
 
-        if (alreadyTracked != null)
-        {
-            try
-            {
-                alreadyTracked.Entity.OperationProgress = op.Progress;
-                System.Diagnostics.Debug.WriteLine("We was tracking");
-                await Context.SaveChangesAsync();
-            }
-            catch (Exception e)
-            {
-                System.Diagnostics.Debug.WriteLine($"We was tracking but errored ${e}");
-            }
-        }
-        else
-        {
-            System.Diagnostics.Debug.WriteLine("We NO tracking");
-        }
+        var tbd = ctx.ShopFloorData.FirstOrDefault(x =>
+        x.OrderNo == op.WorkOrder &&
+        x.OperationNo == (int)op.Progress);
+
+        ctx.Remove(tbd);
     }
 
     private Task<List<Operation>> GetOperationsMissingShopFloor()
     {
+        using var ctx = CreateContext;
         var data = new List<Operation>();
-        var ops = Context.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
+        var ops = ctx.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
 
         foreach (Operation op in ops)
         {
-            var exists = Context.ShopFloorData.Any(x =>
+            var exists = ctx.ShopFloorData.Any(x =>
                 x.OrderNo == op.OrderNo &&
                 x.OperationNo == op.OperationNo &&
                 x.PlantID == op.PlantID);
