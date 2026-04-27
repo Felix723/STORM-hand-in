@@ -5,11 +5,12 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Desktop.Controls.OperationsTable"
              xmlns:vm="clr-namespace:Logic;assembly=Logic"
+             xmlns:local="clr-namespace:Desktop;assembly=Desktop"
              x:DataType="vm:MainViewModel"
              >
     
     <Design.DataContext>
-        <vm:MainViewModel />
+        <local:DesignMainViewModel />
     </Design.DataContext>    
     
     <DataGrid Grid.Row="0" 

@@ -5,13 +5,13 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Desktop.Controls.Sidebar"
              xmlns:vm="clr-namespace:Logic;assembly=Logic"
-             xmlns:implementations="clr-namespace:Domain.Implementations;assembly=Domain"
+             xmlns:vmv="clr-namespace:Logic.ViewModels;assembly=Logic"
+             xmlns:local="clr-namespace:Desktop;assembly=Desktop"
              x:DataType="vm:MainViewModel"
              >
-        <!-- x:DataType="ml:SidebarItem" -->
     
     <Design.DataContext>
-        <vm:MainViewModel />
+        <local:DesignMainViewModel />
     </Design.DataContext>    
     
     <Grid>
@@ -52,7 +52,7 @@
             >
             <TreeView.DataTemplates>
                 <TreeDataTemplate 
-                    x:DataType="implementations:FilterTreeItem"
+                    x:DataType="vmv:FilterTreeItemViewModel"
                     ItemsSource="{Binding Children}"
                     >
                 <Button
@@ -85,20 +85,3 @@
         />
     </Grid>
 </UserControl>
-                        <!-- <Grid> -->
-                        <!--     <Grid.ColumnDefinitions> -->
-                        <!--         <ColumnDefinition Width="0.15*"></ColumnDefinition> -->
-                        <!--         <ColumnDefinition Width="0.85*"></ColumnDefinition> -->
-                        <!--     </Grid.ColumnDefinitions> -->
-                        <!--     <Rectangle -->
-                        <!--         Fill="Pink"  -->
-                        <!--         Margin="5"/> -->
-                        <!--     <Button -->
-                        <!--         Grid.Column="1" -->
-                        <!--         Content="{Binding Path=Title}" -->
-                        <!--         Command="{Binding Path= Click}" -->
-                        <!--         HorizontalContentAlignment="Left" -->
-                        <!--         HorizontalAlignment="Stretch" -->
-                        <!--     /> -->
-                        <!-- </Grid> -->
-                        <!-- <TextBlock Text="hello"></TextBlock> -->

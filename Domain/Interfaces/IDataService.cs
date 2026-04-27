@@ -1,18 +1,17 @@
+using Domain.Implementations;
+
 namespace Domain.Interfaces;
 
 public interface IDataService
 {
-   Task<List<ITreeItem>> GetSidebarData();
-   Task<List<IOperation>> GetOperationsTableData();
-   Task<List<IOperation>> GetOperationsMissingShopFloorData();
+    Task<List<FilterItemDto>> GetSidebarData();
+    Task<List<OperationDto>> GetOperationsTableData();
+    Task<List<OperationDto>> GetOperationsMissingShopFloorData();
 
+    Task CreateShopFloorData(OperationDto op);
+    Task GetShopFloorData(OperationDto op);
+    Task UpdateShopFloorData(OperationDto op);
+    Task DeleteShopFloorData(OperationDto op);
 
-
-    Task CreateShopFloorData(IOperation op);
-    Task GetShopFloorData(IOperation op);
-    Task UpdateShopFloorData(IOperation op);
-    Task DeleteShopFloorData(IOperation op);
-
-    // Task<void> PostWorkOrderMachineProgress();
-   public void Init();
+    void Init();
 }

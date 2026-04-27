@@ -1,10 +1,8 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Domain.Implementations;
 using Domain.Interfaces;
-using Infrastructure.Mock.Services;
-using Infrastructure.Windows.Services;
+using Logic.ViewModels;
 
 namespace Logic;
 
@@ -13,53 +11,55 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _searchText = "";
 
-    private List<IOperation> _allOperations = [];
+    private List<OperationProgressViewModel> _allOperations = [];
 
-    public ObservableCollection<FilterTreeItem> FilterOptions { get; } = [];
+    public ObservableCollection<FilterTreeItemViewModel> FilterOptions { get; } = [];
 
-    public ObservableCollection<OperationProgress> FilteredOperations { get; } = [];
+    public ObservableCollection<OperationProgressViewModel> FilteredOperations { get; } = [];
 
     private readonly IDataService _service;
-
 
     public MainViewModel(IDataService service)
     {
         _service = service;
         LoadDataAsync();
     }
-    public MainViewModel() : this(new MockDatabaseService()) { }
 
     private async void LoadDataAsync()
     {
         _allOperations.Clear();
         FilteredOperations.Clear();
+
         var operations = await _service.GetOperationsTableData();
-        _allOperations = operations;
-        foreach (var op in operations) // TODO: make Register
+        foreach (var dto in operations)
         {
-            var w = (OperationProgress)op;
-            w.PropertyChanged += (_, _) =>
+            var vm = new OperationProgressViewModel(dto);
+            vm.PropertyChanged += (_, e) =>
             {
-                //TODO: only fire if property is relevant for the database.
-                System.Diagnostics.Debug.WriteLine("The delegate fires services operation");
-                _service.UpdateShopFloorData(w);
+                if (e.PropertyName == nameof(OperationProgressViewModel.Progress))
+                {
+                    System.Diagnostics.Debug.WriteLine("Persisting progress change");
+                    _service.UpdateShopFloorData(vm.ToDto());
+                }
             };
-            FilteredOperations.Add(w);
+            _allOperations.Add(vm);
+            FilteredOperations.Add(vm);
         }
+
         FilterOptions.Clear();
         var sidebarItems = await _service.GetSidebarData();
-        foreach (var item in sidebarItems)
+        foreach (var dto in sidebarItems)
         {
-            var node = (FilterTreeItem)item;
+            var node = new FilterTreeItemViewModel(dto);
             RegisterPropertyChanged(node);
             FilterOptions.Add(node);
         }
     }
 
-    private void RegisterPropertyChanged(FilterTreeItem item)
+    private void RegisterPropertyChanged(FilterTreeItemViewModel item)
     {
         item.PropertyChanged += (_, _) => ApplyFilter();
-        foreach (var child in item.Children.Cast<FilterTreeItem>())
+        foreach (var child in item.Children)
             RegisterPropertyChanged(child);
     }
 
@@ -68,11 +68,11 @@ public partial class MainViewModel : ObservableObject
     private void ApplyFilter()
     {
         var selectedLeaves = FilterOptions
-            .SelectMany(p => p.Children.Cast<FilterTreeItem>())
+            .SelectMany(p => p.Children)
             .Where(c => c.Selected)
             .ToList();
 
-        IEnumerable<IOperation> filtered = selectedLeaves.Count == 0
+        IEnumerable<OperationProgressViewModel> filtered = selectedLeaves.Count == 0
             ? _allOperations
             : _allOperations.Where(op =>
                 selectedLeaves.Any(f => op.ToString()!.Contains(f.Title, StringComparison.CurrentCultureIgnoreCase)));
@@ -83,7 +83,7 @@ public partial class MainViewModel : ObservableObject
 
         FilteredOperations.Clear();
         foreach (var op in filtered)
-            FilteredOperations.Add((OperationProgress)op);
+            FilteredOperations.Add(op);
     }
 
     [RelayCommand]
@@ -93,13 +93,14 @@ public partial class MainViewModel : ObservableObject
         foreach (var node in FilterOptions)
         {
             node.Selected = false;
-            foreach (var child in node.Children.Cast<FilterTreeItem>())
+            foreach (var child in node.Children)
                 child.Selected = false;
         }
         ApplyFilter();
     }
+
     [RelayCommand]
-    public void ClickInit(IDataService s)
+    private void ClickInit()
     {
         _service.Init();
         LoadDataAsync();
