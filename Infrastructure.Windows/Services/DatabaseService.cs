@@ -66,12 +66,17 @@ public sealed class DatabaseService : IDataService
         var ops =  await ctx.Operations
             .Where(x => x.OrderNo.Contains(relevant))
             .ToListAsync();
+
+        var orderNums = ops.Select(x => x.OrderNo).ToList();
+        var shopFloorRows = await ctx.ShopFloorData
+            .Where(x => orderNums.Contains(x.OrderNo))
+            .ToListAsync();
         
         foreach (Operation op in ops)
         {
-            var _spf = await ctx.ShopFloorData
-                .Where(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo)
-                .FirstOrDefaultAsync();
+            var _spf = shopFloorRows.FirstOrDefault(x =>
+                 x.OrderNo == op.OrderNo &&
+                 x.OperationNo == op.OperationNo);
 
             if (_spf is null)
             {
@@ -204,14 +209,13 @@ public sealed class DatabaseService : IDataService
     /// </summary>
     /// <param name="orderNo"></param>
     /// <returns></returns>
-    public async Task<List<ShopFloorData?>> GetShopFloor(string orderNo)
+    private async Task<List<ShopFloorData?>> GetShopFloor(string orderNo)
     {
         using var ctx = CreateContext;
         var p = await ctx.ShopFloorData.Where(x => x.OrderNo == orderNo).ToListAsync();
         if (p is null)
         {
-            System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
-            return null;
+            System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data");
         }
         return p;
     }
