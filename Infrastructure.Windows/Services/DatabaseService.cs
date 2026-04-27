@@ -1,4 +1,4 @@
-using Domain.Implementations;
+using Domain;
 using Domain.Interfaces;
 using Opcenter.Database;
 using Opcenter.Database.Models;

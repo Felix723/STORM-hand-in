@@ -1,6 +1,6 @@
 using Domain.Interfaces;
 
-namespace Domain.Implementations;
+namespace Domain;
 
 public record FilterItemDto : ITreeItem
 {

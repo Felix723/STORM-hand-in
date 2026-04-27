@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Domain;
-using Domain.Implementations;
 using Domain.Interfaces;
 
 namespace Logic.ViewModels;
