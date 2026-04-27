@@ -13,8 +13,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Domain\Domain.csproj" />
-      <ProjectReference Include="..\Infrastructure.Mock\Infrastructure.Mock.csproj" />
-	  <ProjectReference Include="..\Infrastructure.Windows\Infrastructure.Windows.csproj" />
+	  <PackageReference Include="Opcenter.Database" Version="1.0.0-beta02" />
     </ItemGroup>
 
 </Project>

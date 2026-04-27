@@ -1,17 +1,18 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Domain;
 using Domain.Interfaces;
 
-namespace Domain.Implementations;
+namespace Logic.ViewModels;
 
-public partial class FilterTreeItem : ObservableObject, ITreeItem
+public partial class FilterTreeItemViewModel : ObservableObject, ITreeItem
 {
-    public string Title { get; set; } = string.Empty;
+    public string Title { get; set; }
     public List<ITreeItem> Children { get; set; } = [];
-    [ObservableProperty]
-    public bool _selected = false;
 
-    
+    [ObservableProperty]
+    private bool _selected;
+
     [RelayCommand]
     public void Click()
     {
@@ -28,12 +29,3 @@ public partial class FilterTreeItem : ObservableObject, ITreeItem
         }
     }
 }
-    // public Action<ITreeItem>? NotifyParent { get; set; }
-    
-    // partial void OnSelectedChanged(bool value)
-    // {
-    //     if (value) // Only notify when selected becomes true
-    //     {
-    //         NotifyParent?.Invoke(this);
-    //     }
-    // }

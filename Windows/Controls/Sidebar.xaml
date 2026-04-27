@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:t="clr-namespace:Domain.Implementations;assembly=Domain"
+             xmlns:vmv="clr-namespace:Logic.ViewModels;assembly=Logic"
              xmlns:vm="clr-namespace:Logic;assembly=Logic"
              d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
              mc:Ignorable="d"
@@ -47,7 +47,7 @@
             >
             <TreeView.Resources>
                 <HierarchicalDataTemplate
-                    DataType="{x:Type t:FilterTreeItem}"
+                    DataType="{x:Type vmv:FilterTreeItemViewModel}"
                     ItemsSource="{Binding Children}">
                     <CheckBox
                         IsChecked="{Binding Selected, Mode=OneWay}"
@@ -84,4 +84,3 @@
             />
     </Grid>
 </UserControl>
-
