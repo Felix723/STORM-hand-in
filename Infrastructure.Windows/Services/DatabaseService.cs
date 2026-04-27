@@ -1,6 +1,7 @@
 using Domain;
 using Domain.Interfaces;
 using Logic.ViewModels;
+using Microsoft.EntityFrameworkCore;
 using Opcenter.Database;
 using Opcenter.Database.Models;
 
@@ -54,21 +55,23 @@ public sealed class DatabaseService : IDataService
             MakeGroup("Status", status)
         };
 
-        return await Task.FromResult<List<ITreeItem>>([.. data]);
+        return [.. data];
     }
 
-    public Task<List<IOperation>> GetOperationsTableData()
+    public async Task<List<IOperation>> GetOperationsTableData()
     {
         using var ctx = CreateContext;
         var data = new List<IOperation>();
         
-        var ops = ctx.Operations.Where(x => x.OrderNo.Contains(relevant)).ToList();
+        var ops =  await ctx.Operations
+            .Where(x => x.OrderNo.Contains(relevant))
+            .ToListAsync();
         
         foreach (Operation op in ops)
         {
-            var _spf = ctx.ShopFloorData
+            var _spf = await ctx.ShopFloorData
                 .Where(x => x.OrderNo == op.OrderNo && x.OperationNo == op.OperationNo)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync();
 
             if (_spf is null)
             {
@@ -79,34 +82,7 @@ public sealed class DatabaseService : IDataService
             data.Add(OperationProgressViewModel.Build(op, _spf));
         }
 
-        return Task.FromResult(data);
-    }
-
-
-    
-
-    private async Task<ShopFloorData> CreateShopFloor(Operation operation, int? progress)
-    {
-        using var ctx = CreateContext;
-
-        var sfd = new ShopFloorData
-        {
-            OrderNo                  = operation.OrderNo,
-            OperationNo              = operation.OperationNo,
-            PlantID                  = operation.PlantID,
-            OperationProgress        = progress?? 0,
-            ActualOperationStartDate = DateTime.Now,
-            LastDeclarationDate      = DateTime.Now,
-            TotalQuantityProduced    = 0.0,
-            ActualResource           = string.Empty,
-            ActualFamilyReel         = null,
-            ActualReel               = null,
-        };
-            
-        ctx.ShopFloorData.Add(sfd);
-        await ctx.SaveChangesAsync();
-
-        return sfd;
+        return data;
     }
 
     public async Task UpdateShopFloorData(IOperation op)
@@ -137,11 +113,11 @@ public sealed class DatabaseService : IDataService
         await ctx.SaveChangesAsync();
     }
 
-    private Task<List<Operation>> GetOperationsMissingShopFloor()
+    private async Task<List<Operation>> GetOperationsMissingShopFloor()
     {
         using var ctx = CreateContext;
         var data = new List<Operation>();
-        var ops = ctx.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
+        var ops = await ctx.Operations.Where(x => x.OrderNo.Contains(relevant)).ToListAsync();
 
         foreach (Operation op in ops)
         {
@@ -153,7 +129,7 @@ public sealed class DatabaseService : IDataService
             if (!exists)
                 data.Add(op);
         }
-        return Task.FromResult(data);
+        return data;
     }
 
     public async Task<List<IOperation>> GetOperationsMissingShopFloorData()
@@ -172,31 +148,63 @@ public sealed class DatabaseService : IDataService
         using var ctx = CreateContext;
         var existing = await GetShopFloorData(op);
         if (existing != null) throw new Exception($"ShopFloorData for work order, ${op.WorkOrder}, already exists");
-        var tbc = ctx.Operations.Where(x => x.OrderNo == op.WorkOrder).FirstOrDefault();
+        var tbc = await ctx.Operations.Where(x => x.OrderNo == op.WorkOrder).FirstOrDefaultAsync();
         if (tbc == null) throw new Exception("Could not create new shopfloor data from existing view model");
-        await CreateShopFloor(tbc, op.Progress);
+        var sfd = new ShopFloorData
+        {
+            OrderNo = tbc.OrderNo,
+            OperationNo = tbc.OperationNo,
+            PlantID = tbc.PlantID,
+            OperationProgress = op.Progress,
+            ActualOperationStartDate = DateTime.Now,
+            LastDeclarationDate = DateTime.Now,
+            TotalQuantityProduced = 0.0,
+            ActualResource = string.Empty,
+            ActualFamilyReel = null,
+            ActualReel = null,
+        };
+
+        await ctx.ShopFloorData.AddAsync(sfd);
+        await ctx.SaveChangesAsync();
     }
     /// <summary>
     ///  Gives a single row of ShopFloorData for a given operation
     /// </summary>
     /// <param name="op"></param>
     /// <returns></returns>
-    public Task<ShopFloorData>? GetShopFloorData(IOperation op)
+    public async Task<IOperation?> GetShopFloorData(IOperation op)
     {
         using var ctx = CreateContext;
-        var p = ctx.ShopFloorData
-            .Where(x => x.OrderNo == op.WorkOrder && x.OperationNo == (int)op.Process)
-            .FirstOrDefault();
-        if (p is null) return (null);
+        var sfd = await ctx.ShopFloorData
+            .Where(x => x.OrderNo == op.WorkOrder &&
+            x.OperationNo == (int)op.Process)
+            .FirstOrDefaultAsync();
+        if (sfd is null) return null;
+        var dbOp = await GetOperation(op);
+        if (dbOp is null) return null;
+        return OperationProgressViewModel.Build(dbOp, sfd);
+    }
 
-        return Task.FromResult<ShopFloorData>(p);
+
+    /// <summary>
+    /// returns a single Operation matching OrderNo and OperationNo match with the given IOperation
+    /// </summary>
+    /// <param name="op"></param>
+    /// <returns></returns>
+    private async Task<Operation?> GetOperation(IOperation op)
+    {
+        using var ctx = CreateContext;
+        var data = await ctx.Operations
+            .Where(x => x.OrderNo == op.WorkOrder && x.OperationNo == (int)op.Process)
+            .FirstOrDefaultAsync();
+        return data;
     }
     /// <summary>
     /// Returns 1 or more (up to 3 operations) rows of ShopFloorData for a given order
     /// </summary>
     /// <param name="orderNo"></param>
     /// <returns></returns>
-    public Task<ShopFloorData>? GetShopFloorDataByOrder(string orderNo)
+    public async Task<ShopFloorData?> GetShopFloorDataByOrder(string orderNo)
     {
         using var ctx = CreateContext;
         var p = ctx.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
@@ -205,13 +213,13 @@ public sealed class DatabaseService : IDataService
             System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
             return null;
         }
-        return Task.FromResult<ShopFloorData>(p);
+        return p;
     }
     public async void Init()
     {
-        var missing = await this.GetOperationsMissingShopFloor();
-        foreach (Operation op in missing)
-            await this.CreateShopFloor(op, null);
+        //var missing = await this.GetOperationsMissingShopFloor();
+        //foreach (Operation op in missing)
+        //    await this.CreateShopFloorData(op);
         // make a foreach for the Orders that are missing Operations
         System.Diagnostics.Debug.WriteLine("Synced Orders, Operations and ShopFloor data");
     }
