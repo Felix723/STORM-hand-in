@@ -62,7 +62,7 @@ public sealed class DatabaseService : IDataService
         using var ctx = CreateContext;
         var data = new List<IOperation>();
         
-        var ops = ctx.Operations.ToList().Where(x => x.OrderNo.Contains(relevant));
+        var ops = ctx.Operations.Where(x => x.OrderNo.Contains(relevant)).ToList();
         
         foreach (Operation op in ops)
         {
@@ -102,27 +102,9 @@ public sealed class DatabaseService : IDataService
             ActualFamilyReel         = null,
             ActualReel               = null,
         };
-        try
-        {
-            ctx.ShopFloorData.Add(sfd);
-        }
-        catch (Exception er)
-        {
-            System.Diagnostics.Debug.WriteLine("Hey!" + er);
-        }
-
-        var rows = -1;
-        try
-        {
-            rows = await ctx.SaveChangesAsync();
-        }
-        catch (Exception e)
-        {
-            System.Diagnostics.Debug.WriteLine("Hey!!" + e);
-        }
-
-        if (rows == 0)
-            throw new Exception($"Could not create ShopFloorData for order {operation.OrderNo}");
+            
+        ctx.ShopFloorData.Add(sfd);
+        await ctx.SaveChangesAsync();
 
         return sfd;
     }
@@ -152,6 +134,7 @@ public sealed class DatabaseService : IDataService
         x.OperationNo == (int)op.Process);
         if(tbd is null) return;
         ctx.Remove(tbd);
+        await ctx.SaveChangesAsync();
     }
 
     private Task<List<Operation>> GetOperationsMissingShopFloor()
@@ -187,14 +170,32 @@ public sealed class DatabaseService : IDataService
     public async Task CreateShopFloorData(IOperation op)
     {
         using var ctx = CreateContext;
-        var existing = GetShopFloorDataByOrder(op.WorkOrder);
+        var existing = await GetShopFloorData(op);
         if (existing != null) throw new Exception($"ShopFloorData for work order, ${op.WorkOrder}, already exists");
         var tbc = ctx.Operations.Where(x => x.OrderNo == op.WorkOrder).FirstOrDefault();
         if (tbc == null) throw new Exception("Could not create new shopfloor data from existing view model");
         await CreateShopFloor(tbc, op.Progress);
     }
+    /// <summary>
+    ///  Gives a single row of ShopFloorData for a given operation
+    /// </summary>
+    /// <param name="op"></param>
+    /// <returns></returns>
+    public Task<ShopFloorData>? GetShopFloorData(IOperation op)
+    {
+        using var ctx = CreateContext;
+        var p = ctx.ShopFloorData
+            .Where(x => x.OrderNo == op.WorkOrder && x.OperationNo == (int)op.Process)
+            .FirstOrDefault();
+        if (p is null) return (null);
 
-    public Task GetShopFloorData(IOperation op)    => throw new NotImplementedException();
+        return Task.FromResult<ShopFloorData>(p);
+    }
+    /// <summary>
+    /// Returns 1 or more (up to 3 operations) rows of ShopFloorData for a given order
+    /// </summary>
+    /// <param name="orderNo"></param>
+    /// <returns></returns>
     public Task<ShopFloorData>? GetShopFloorDataByOrder(string orderNo)
     {
         using var ctx = CreateContext;
