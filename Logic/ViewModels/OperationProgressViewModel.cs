@@ -22,8 +22,12 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
         >= 100        => "Finished",
         _             => "Pending"
     };
-
-    /// <summary>Returns an updated DTO with the current Progress for persistence.</summary>
+    /// <summary>
+    /// Factory method for the... if ShopFloorData is missing then 
+    /// </summary>
+    /// <param name="op"></param>
+    /// <param name="sf"></param>
+    /// <returns></returns>
     public static OperationProgressViewModel Build(Operation op, ShopFloorData? sf)
     {
         var sp = op.OperationName.Split(op.OperationDescription).First();
@@ -33,7 +37,7 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
             Machine = sp.Trim(),
             Process = Enum.IsDefined(typeof(OperationCode), op.OperationNo)
             ? (OperationCode)op.OperationNo : OperationCode.None,
-            Progress = sf?.OperationProgress ?? 67
+            Progress = sf?.OperationProgress ?? 0
         };
         return build;
     }

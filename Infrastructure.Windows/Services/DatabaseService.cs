@@ -73,6 +73,7 @@ public sealed class DatabaseService : IDataService
             if (_spf is null)
             {
                 System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
+                data.Add(OperationProgressViewModel.Build(op, null));
                 continue;
             }
             data.Add(OperationProgressViewModel.Build(op, _spf));
@@ -82,19 +83,9 @@ public sealed class DatabaseService : IDataService
     }
 
 
-    public Task<ShopFloorData> GetShopFloorDataByOrder(string orderNo)
-    {
-        using var ctx = CreateContext;
-        var p = ctx.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
-        if (p is null)
-        {
-            System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
-            Init();
-        }
-        return Task.FromResult<ShopFloorData>(p);
-    }
+    
 
-    private async Task<ShopFloorData> CreateShopFloor(Operation operation)
+    private async Task<ShopFloorData> CreateShopFloor(Operation operation, int? progress)
     {
         using var ctx = CreateContext;
 
@@ -103,9 +94,9 @@ public sealed class DatabaseService : IDataService
             OrderNo                  = operation.OrderNo,
             OperationNo              = operation.OperationNo,
             PlantID                  = operation.PlantID,
-            OperationProgress        = 1,
-            ActualOperationStartDate = new DateTime(1753, 1, 1),
-            LastDeclarationDate      = new DateTime(1753, 1, 1),
+            OperationProgress        = progress?? 0,
+            ActualOperationStartDate = DateTime.Now,
+            LastDeclarationDate      = DateTime.Now,
             TotalQuantityProduced    = 0.0,
             ActualResource           = string.Empty,
             ActualFamilyReel         = null,
@@ -142,8 +133,13 @@ public sealed class DatabaseService : IDataService
         var sfd = ctx.ShopFloorData.FirstOrDefault(x =>
             x.OrderNo == op.WorkOrder &&
             x.OperationNo == (int)op.Process);
-        if (sfd is null) return;
+        if (sfd is null)
+        {
+            await CreateShopFloorData(op);
+            return;
+        }
         sfd.OperationProgress = op.Progress;
+        sfd.LastDeclarationDate = DateTime.Now;
         await ctx.SaveChangesAsync();
     }
 
@@ -188,15 +184,34 @@ public sealed class DatabaseService : IDataService
         return data;
     }
 
+    public async Task CreateShopFloorData(IOperation op)
+    {
+        using var ctx = CreateContext;
+        var existing = GetShopFloorDataByOrder(op.WorkOrder);
+        if (existing != null) throw new Exception($"ShopFloorData for work order, ${op.WorkOrder}, already exists");
+        var tbc = ctx.Operations.Where(x => x.OrderNo == op.WorkOrder).FirstOrDefault();
+        if (tbc == null) throw new Exception("Could not create new shopfloor data from existing view model");
+        await CreateShopFloor(tbc, op.Progress);
+    }
+
+    public Task GetShopFloorData(IOperation op)    => throw new NotImplementedException();
+    public Task<ShopFloorData>? GetShopFloorDataByOrder(string orderNo)
+    {
+        using var ctx = CreateContext;
+        var p = ctx.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
+        if (p is null)
+        {
+            System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
+            return null;
+        }
+        return Task.FromResult<ShopFloorData>(p);
+    }
     public async void Init()
     {
         var missing = await this.GetOperationsMissingShopFloor();
         foreach (Operation op in missing)
-            await this.CreateShopFloor(op);
-
+            await this.CreateShopFloor(op, null);
+        // make a foreach for the Orders that are missing Operations
         System.Diagnostics.Debug.WriteLine("Synced Orders, Operations and ShopFloor data");
     }
-
-    public Task CreateShopFloorData(IOperation op) => throw new NotImplementedException();
-    public Task GetShopFloorData(IOperation op)    => throw new NotImplementedException();
 }
