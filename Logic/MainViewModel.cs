@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Domain;
 using Domain.Interfaces;
 using Logic.ViewModels;
 
@@ -16,6 +17,8 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<FilterTreeItemViewModel> FilterOptions { get; } = [];
 
     public ObservableCollection<OperationProgressViewModel> FilteredOperations { get; } = [];
+    [ObservableProperty]
+    public ActiveView _activeView = ActiveView.Home;
 
     private readonly IDataService _service;
 
@@ -103,7 +106,6 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ClickInit()
     {
-        _service.Init();
-        LoadDataAsync();
+        ActiveView = ActiveView.Dashboard;
     }
 }
