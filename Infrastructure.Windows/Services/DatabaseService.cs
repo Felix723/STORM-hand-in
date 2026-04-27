@@ -88,7 +88,7 @@ public sealed class DatabaseService : IDataService
     public async Task UpdateShopFloorData(IOperation op)
     {
         using var ctx = CreateContext;
-        var sfd = ctx.ShopFloorData.FirstOrDefault(x =>
+        var sfd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
             x.OrderNo == op.WorkOrder &&
             x.OperationNo == (int)op.Process);
         if (sfd is null)
@@ -105,9 +105,9 @@ public sealed class DatabaseService : IDataService
     {
         using var ctx = CreateContext;
 
-        var tbd = ctx.ShopFloorData.FirstOrDefault(x =>
-        x.OrderNo == op.WorkOrder &&
-        x.OperationNo == (int)op.Process);
+        var tbd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
+            x.OrderNo == op.WorkOrder &&
+            x.OperationNo == (int)op.Process);
         if(tbd is null) return;
         ctx.Remove(tbd);
         await ctx.SaveChangesAsync();
@@ -121,7 +121,7 @@ public sealed class DatabaseService : IDataService
 
         foreach (Operation op in ops)
         {
-            var exists = ctx.ShopFloorData.Any(x =>
+            var exists = await ctx.ShopFloorData.AnyAsync(x =>
                 x.OrderNo == op.OrderNo &&
                 x.OperationNo == op.OperationNo &&
                 x.PlantID == op.PlantID);
@@ -204,10 +204,10 @@ public sealed class DatabaseService : IDataService
     /// </summary>
     /// <param name="orderNo"></param>
     /// <returns></returns>
-    public async Task<ShopFloorData?> GetShopFloorDataByOrder(string orderNo)
+    public async Task<List<ShopFloorData?>> GetShopFloor(string orderNo)
     {
         using var ctx = CreateContext;
-        var p = ctx.ShopFloorData.Where(x => x.OrderNo == orderNo).FirstOrDefault();
+        var p = await ctx.ShopFloorData.Where(x => x.OrderNo == orderNo).ToListAsync();
         if (p is null)
         {
             System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
