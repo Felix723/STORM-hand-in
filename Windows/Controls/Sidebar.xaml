@@ -70,7 +70,7 @@
             Orientation="Horizontal"
             HorizontalAlignment="Stretch"
             Margin="5">
-            <Button Content="Appearance" HorizontalAlignment="Left"/>
+            <Button Content="Appearance" HorizontalAlignment="Left" Command="{Binding ClickAppearanceCommand}"/>
             <Button 
                 Command="{Binding ClickInitCommand}"
                 Content="Init"

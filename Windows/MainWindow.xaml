@@ -11,7 +11,7 @@
         >
     <Window.Resources>
         <DataTemplate x:Key="HomeControl">
-                <controls:OperationsTable/>
+            <controls:OperationsTable/>
         </DataTemplate>
         <DataTemplate x:Key="DashboardControl">
             <controls:Header/>
@@ -46,8 +46,11 @@
                 <Style TargetType="ContentControl">
                     <Setter Property="ContentTemplate" Value="{StaticResource HomeControl}"/>
                     <Style.Triggers>
-                        <DataTrigger Binding="{Binding Path=ActiveView}" Value="{StaticResource HomeControl}">
+                        <DataTrigger Binding="{Binding Path=ActiveView}" Value="Dashboard">
                             <Setter Property="ContentTemplate" Value="{StaticResource DashboardControl}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Path=ActiveView}" Value="Home">
+                            <Setter Property="ContentTemplate" Value="{StaticResource HomeControl}"/>
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>

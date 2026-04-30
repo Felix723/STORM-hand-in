@@ -106,6 +106,15 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ClickInit()
     {
+        
         ActiveView = ActiveView.Dashboard;
+        System.Diagnostics.Debug.WriteLine($"active view is now: ${ActiveView}");
+    }
+    [RelayCommand]
+    private void ClickAppearance()
+    {
+
+        ActiveView = ActiveView.Home;
+        System.Diagnostics.Debug.WriteLine($"active view is now: ${ActiveView}");
     }
 }
