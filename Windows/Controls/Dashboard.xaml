@@ -5,9 +5,33 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Windows.Controls"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
+             d:DesignHeight="900" d:DesignWidth="800">
     <Grid>
-        <TextBlock Text="This will be the dashboard"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition /> 
+            <ColumnDefinition /> 
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="650"/>
+            <RowDefinition Height="250"/>
+        </Grid.RowDefinitions>
+        
+        <local:Card
+            Title="Pinned Work Order [**]"
+            Grid.Column ="0"
+            Margin="25 25 5 10"
+        />
+        <local:Card
+            Title="Recomended Work Order [//]"
+            Grid.Column ="1"
+            Margin="5 25 10 10"
+        />
+        <local:Card
+            Title="Setup and Teardowns [^^]"
+            Grid.ColumnSpan="2"
+            Grid.Row ="1"
+            Margin="25 0 10 10"
+        />
 
     </Grid>
 </UserControl>

@@ -7,7 +7,7 @@
         xmlns:controls="clr-namespace:Windows.Controls"
         xmlns:vm="clr-namespace:Logic;assembly=Logic"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
-        Title="MainWindow" Height="450" Width="800"
+        Title="MainWindow" Height="1200" Width="800"
         >
     <Window.Resources>
         <DataTemplate x:Key="HomeControl">
@@ -37,7 +37,7 @@
             Grid.Column="0" 
         />
 
-        <controls:PageTitle 
+        <controls:Topbar 
             Grid.Row="0"
             Grid.Column="1"
          />

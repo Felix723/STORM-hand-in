@@ -2,9 +2,9 @@
 
 namespace Windows.Controls
 {
-    public partial class PageTitle : UserControl
+    public partial class Topbar : UserControl
     {
-        public PageTitle()
+        public Topbar()
         {
             InitializeComponent();
         }
