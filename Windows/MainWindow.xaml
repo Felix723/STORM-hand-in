@@ -14,7 +14,7 @@
             <controls:OperationsTable/>
         </DataTemplate>
         <DataTemplate x:Key="DashboardControl">
-            <controls:Header/>
+            <controls:Dashboard/>
         </DataTemplate>
 
     </Window.Resources>

@@ -104,16 +104,14 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ClickInit()
+    private void Dashboard()
     {
-        
         ActiveView = ActiveView.Dashboard;
         System.Diagnostics.Debug.WriteLine($"active view is now: ${ActiveView}");
     }
     [RelayCommand]
-    private void ClickAppearance()
+    private void Home()
     {
-
         ActiveView = ActiveView.Home;
         System.Diagnostics.Debug.WriteLine($"active view is now: ${ActiveView}");
     }
