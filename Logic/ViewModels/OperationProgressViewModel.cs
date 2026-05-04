@@ -9,18 +9,18 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
 {
 
     public string WorkOrder { get; set; } = string.Empty;
-    public OperationCode Process { get; set; } = OperationCode.None;
-    public string Machine { get; set; } = string.Empty;
+    public OperationCode Operation { get; set; } = OperationCode.None;
+    public ProcessCode Process { get; set; } = ProcessCode.None;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Status))]
     private int _progress;
 
-    public string Status => Progress switch
+    public StatusCode Status => Progress switch
     {
-        > 0 and < 100 => "Started",
-        >= 100        => "Finished",
-        _             => "Pending"
+        > 0 and < 100 => StatusCode.Started,
+        >= 100        => StatusCode.Finished,
+        _             => StatusCode.Pending
     };
     /// <summary>
     /// Factory method for the... if ShopFloorData is missing then 
@@ -34,14 +34,13 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
         OperationProgressViewModel build = new OperationProgressViewModel
         {
             WorkOrder = op.OrderNo.Trim(),
-            Machine = sp.Trim(),
-            Process = Enum.IsDefined(typeof(OperationCode), op.OperationNo)
-            ? (OperationCode)op.OperationNo : OperationCode.None,
+            Process = Enum.TryParse<ProcessCode>(sp.Trim(), out var parsed) ? parsed : ProcessCode.None,
+            Operation = Enum.TryParse<OperationCode>(op.OperationNo.ToString(), out var parsed2) ? parsed2 : OperationCode.None,
             Progress = sf?.OperationProgress ?? 0
         };
         return build;
     }
 
 
-    public override string ToString() => WorkOrder + Process + Machine + Status + Progress;
+    public override string ToString() => WorkOrder + Operation + Process + Status + Progress;
 }

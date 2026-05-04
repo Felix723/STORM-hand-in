@@ -55,6 +55,8 @@ public partial class MainViewModel : ObservableObject
         foreach (var item in sidebarItems)
         {
             var node = (FilterTreeItemViewModel) item;
+            System.Diagnostics.Debug.WriteLine($"Adding {node.Title}");
+            foreach (var child in node.Children) System.Diagnostics.Debug.WriteLine($"Adding {child.Title}");
             RegisterPropertyChanged(node);
             FilterOptions.Add(node);
         }

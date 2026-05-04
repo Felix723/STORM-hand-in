@@ -4,6 +4,7 @@ using Logic.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Opcenter.Database;
 using Opcenter.Database.Models;
+using System.Collections.Specialized;
 
 namespace Infrastructure.Windows.Services;
 
@@ -29,29 +30,29 @@ public sealed class DatabaseService : IDataService
     public async Task<List<ITreeItem>> GetSidebarData()
     {
         var tb = await this.GetOperationsTableData();
-        HashSet<string> workOrders = new(tb.Select(x => x.WorkOrder));
-        HashSet<string> machines = new(tb.Select(x => x.Machine));
-        HashSet<string> process = new();
-        process.Add(nameof(OperationCode.Setup));
-        process.Add(nameof(OperationCode.Running));
-        process.Add(nameof(OperationCode.Teardown));
-        HashSet<string> status = new(tb.Select(x => x.Status));
+        //HashSet<string> workOrders = new(tb.Select(x => x.WorkOrder));
+        SortedSet<string> factories = new(); // todo make hashset and use makegroup
+        factories.Add("ACU");
+        factories.Add("KAL");
+        factories.Add("THI");
+        SortedSet<ProcessCode> processes = new(tb.Select(x => x.Process));
+        SortedSet<OperationCode> operations = new(tb.Select(x => x.Operation));
+        SortedSet<StatusCode> status = new(tb.Select(x => x.Status));
 
-        static FilterTreeItemViewModel MakeGroup(string title, HashSet<string> uniques) =>
+        static FilterTreeItemViewModel MakeGroup<T>(string title, SortedSet<T> uniques) =>
             new()
             {
                 Title = title,
                 Children = uniques
-                    .Order()
-                    .Select(v => (ITreeItem)new FilterTreeItemViewModel { Title = v })
+                    .Select(v => (ITreeItem)new FilterTreeItemViewModel { Title = v.ToString() })
                     .ToList()
             };
 
         var data = new List<FilterTreeItemViewModel>
         {
-            MakeGroup("Work Orders", workOrders),
-            MakeGroup("Machines", machines),
-            MakeGroup("Processes", process),
+            MakeGroup("Factories", factories),
+            MakeGroup("Processes", processes),
+            MakeGroup("Operations", operations),
             MakeGroup("Status", status)
         };
 
@@ -95,7 +96,7 @@ public sealed class DatabaseService : IDataService
         using var ctx = CreateContext;
         var sfd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
             x.OrderNo == op.WorkOrder &&
-            x.OperationNo == (int)op.Process);
+            x.OperationNo == (int)op.Operation);
         if (sfd is null)
         {
             await CreateShopFloorData(op);
@@ -112,7 +113,7 @@ public sealed class DatabaseService : IDataService
 
         var tbd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
             x.OrderNo == op.WorkOrder &&
-            x.OperationNo == (int)op.Process);
+            x.OperationNo == (int)op.Operation);
         if(tbd is null) return;
         ctx.Remove(tbd);
         await ctx.SaveChangesAsync();
@@ -182,7 +183,7 @@ public sealed class DatabaseService : IDataService
         using var ctx = CreateContext;
         var sfd = await ctx.ShopFloorData
             .Where(x => x.OrderNo == op.WorkOrder &&
-            x.OperationNo == (int)op.Process)
+            x.OperationNo == (int)op.Operation)
             .FirstOrDefaultAsync();
         if (sfd is null) return null;
         var dbOp = await GetOperation(op);
@@ -200,7 +201,7 @@ public sealed class DatabaseService : IDataService
     {
         using var ctx = CreateContext;
         var data = await ctx.Operations
-            .Where(x => x.OrderNo == op.WorkOrder && x.OperationNo == (int)op.Process)
+            .Where(x => x.OrderNo == op.WorkOrder && x.OperationNo == (int)op.Operation)
             .FirstOrDefaultAsync();
         return data;
     }

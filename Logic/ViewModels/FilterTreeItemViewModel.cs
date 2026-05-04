@@ -28,4 +28,7 @@ public partial class FilterTreeItemViewModel : ObservableObject, ITreeItem
             SetChildrenSelected(child.Children, value);
         }
     }
+
+    //public voi
+
 }

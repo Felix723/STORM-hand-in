@@ -27,5 +27,9 @@
 	  <Resource Include="Assets\Component9-Header.png" />
 	</ItemGroup>
 	
+	<ItemGroup>
+	  <Folder Include="Controls\Components\" />
+	</ItemGroup>
+	
 	
 </Project>

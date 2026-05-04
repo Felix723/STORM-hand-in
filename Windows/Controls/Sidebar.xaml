@@ -65,7 +65,11 @@
             </TreeView.Resources>
         </TreeView>
 
-
+        <Button
+            Grid.Row="5"
+            Content="Toggle appearance"
+            Margin="10"
+        />
         <Border
             Grid.RowSpan="4"
             BorderThickness="0 0 0.5 0"
