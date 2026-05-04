@@ -35,16 +35,16 @@ public sealed class DatabaseService : IDataService
             .Where(x => x.OrderNo.Contains(relevant))
             .ToListAsync();
         
-        SortedSet<string> factories = new() { "ACU", "KAL", "THI" };
-        SortedSet<string> status = new() { "Pending", "Started", "Finished" };
+        SortedSet<string> factories = new() { "KAL", "ACU", "THI" };
+        SortedSet<string> status = new (new EnumNameComparer<StatusCode>()) { "Pending", "Started", "Finished" };
 
         // Raw process names from DB, sorted by ProcessCode enum order where known, else alphabetically
         var rawProcesses = ops
             .Select(x => x.OperationName.Split(x.OperationDescription).First().Trim())
             .Where(x => !string.IsNullOrWhiteSpace(x)); // TODO: GET THIS FROM THE ACTURALRESOURCE COLUMN!!!
-        SortedSet<string> processes = new(rawProcesses, new ProcessNameComparer());
+        SortedSet<string> processes = new(rawProcesses, new EnumNameComparer<ProcessCode>());
 
-        // Operations sorted by OperationNo integer value
+        // Operations sorted by OperationNo integer value and casted to a known OperationCode or the default code
         var operations = ops
             .Select(x => x.OperationNo)
             .Distinct()
@@ -72,15 +72,22 @@ public sealed class DatabaseService : IDataService
 
     /// Sorts process name strings by their ProcessCode enum value when recognized,
     /// falling back to alphabetical order for unknown names.
-    private sealed class ProcessNameComparer : IComparer<string>
+    private sealed class EnumNameComparer<T> : IComparer<string> where T : struct, Enum
     {
         public int Compare(string? x, string? y)
         {
-            int Rank(string? s) =>
-                Enum.TryParse<ProcessCode>(s, out var code) && code != ProcessCode.None
-                    ? (int)code
-                    : int.MaxValue;
-
+            int Rank(string? s){
+                if (s is null) return int.MaxValue;
+                foreach(var code in Enum.GetValues<T>())
+                {
+                    var value = Convert.ToInt32(code);
+                    if (value == 0) continue;
+                    if (s.Contains(code.ToString(), StringComparison.OrdinalIgnoreCase))
+                        return value;
+                }
+                //else
+                return int.MaxValue;
+            }
             int rx = Rank(x), ry = Rank(y);
             return rx != ry ? rx.CompareTo(ry) : StringComparer.Ordinal.Compare(x, y);// in case of a maxvalue tie sort alphabetically
         }
@@ -168,7 +175,7 @@ public sealed class DatabaseService : IDataService
         var missing = await this.GetOperationsMissingShopFloor();
         foreach (var op in missing)
         {
-            data.Add(OperationProgressViewModel.Build(op, null));
+            data.Add(VmFactoryBuilder.Build(op, null));
         }
         return data;
     }
@@ -212,7 +219,7 @@ public sealed class DatabaseService : IDataService
         if (sfd is null) return null;
         var dbOp = await GetOperation(op);
         if (dbOp is null) return null;
-        return OperationProgressViewModel.Build(dbOp, sfd);
+        return VmFactoryBuilder.Build(dbOp, sfd);
     }
 
 
