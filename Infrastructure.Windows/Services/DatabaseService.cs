@@ -1,10 +1,10 @@
 using Domain;
 using Domain.Interfaces;
 using Logic.ViewModels;
+using Infrastructure.Windows.Utils;
 using Microsoft.EntityFrameworkCore;
 using Opcenter.Database;
 using Opcenter.Database.Models;
-using System.Collections.Specialized;
 
 namespace Infrastructure.Windows.Services;
 
@@ -29,34 +29,61 @@ public sealed class DatabaseService : IDataService
 
     public async Task<List<ITreeItem>> GetSidebarData()
     {
-        var tb = await this.GetOperationsTableData();
-        //HashSet<string> workOrders = new(tb.Select(x => x.WorkOrder));
-        SortedSet<string> factories = new(); // todo make hashset and use makegroup
-        factories.Add("ACU");
-        factories.Add("KAL");
-        factories.Add("THI");
-        SortedSet<ProcessCode> processes = new(tb.Select(x => x.Process));
-        SortedSet<OperationCode> operations = new(tb.Select(x => x.Operation));
-        SortedSet<StatusCode> status = new(tb.Select(x => x.Status));
+        using var ctx = CreateContext;
 
-        static FilterTreeItemViewModel MakeGroup<T>(string title, SortedSet<T> uniques) =>
+        var ops = await ctx.Operations
+            .Where(x => x.OrderNo.Contains(relevant))
+            .ToListAsync();
+        
+        SortedSet<string> factories = new() { "ACU", "KAL", "THI" };
+        SortedSet<string> status = new() { "Pending", "Started", "Finished" };
+
+        // Raw process names from DB, sorted by ProcessCode enum order where known, else alphabetically
+        var rawProcesses = ops
+            .Select(x => x.OperationName.Split(x.OperationDescription).First().Trim())
+            .Where(x => !string.IsNullOrWhiteSpace(x)); // TODO: GET THIS FROM THE ACTURALRESOURCE COLUMN!!!
+        SortedSet<string> processes = new(rawProcesses, new ProcessNameComparer());
+
+        // Operations sorted by OperationNo integer value
+        var operations = ops
+            .Select(x => x.OperationNo)
+            .Distinct()
+            .OrderBy(x => x)
+            .Select(n => Enum.IsDefined(typeof(OperationCode), n) ? ((OperationCode)n).ToString() : n.ToString())
+            .ToList();
+
+        static FilterTreeItemViewModel MakeGroup(string title, IEnumerable<string> values) =>
             new()
             {
                 Title = title,
-                Children = uniques
-                    .Select(v => (ITreeItem)new FilterTreeItemViewModel { Title = v.ToString() })
+                Children = values
+                    .Select(v => (ITreeItem)new FilterTreeItemViewModel { Title = v })
                     .ToList()
             };
 
-        var data = new List<FilterTreeItemViewModel>
-        {
+        return
+        [
             MakeGroup("Factories", factories),
             MakeGroup("Processes", processes),
             MakeGroup("Operations", operations),
             MakeGroup("Status", status)
-        };
+        ];
+    }
 
-        return [.. data];
+    /// Sorts process name strings by their ProcessCode enum value when recognized,
+    /// falling back to alphabetical order for unknown names.
+    private sealed class ProcessNameComparer : IComparer<string>
+    {
+        public int Compare(string? x, string? y)
+        {
+            int Rank(string? s) =>
+                Enum.TryParse<ProcessCode>(s, out var code) && code != ProcessCode.None
+                    ? (int)code
+                    : int.MaxValue;
+
+            int rx = Rank(x), ry = Rank(y);
+            return rx != ry ? rx.CompareTo(ry) : StringComparer.Ordinal.Compare(x, y);// in case of a maxvalue tie sort alphabetically
+        }
     }
 
     public async Task<List<IOperation>> GetOperationsTableData()
@@ -80,12 +107,9 @@ public sealed class DatabaseService : IDataService
                  x.OperationNo == op.OperationNo);
 
             if (_spf is null)
-            {
                 System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
-                data.Add(OperationProgressViewModel.Build(op, null));
-                continue;
-            }
-            data.Add(OperationProgressViewModel.Build(op, _spf));
+
+            data.Add(VmFactoryBuilder.Build(op, _spf));
         }
 
         return data;
