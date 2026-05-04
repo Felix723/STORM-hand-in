@@ -14,6 +14,7 @@ public sealed class DatabaseService : IDataService
     private static DatabaseService instance = new DatabaseService();
     
     public readonly string relevant = "19603-PID-404";
+    public readonly string relevantPlantId = "KAL";
     private MasterDbContext CreateContext => DbHelper.CreateDefaultMasterDbContext();
 
 
@@ -32,7 +33,7 @@ public sealed class DatabaseService : IDataService
         using var ctx = CreateContext;
 
         var ops = await ctx.Operations
-            .Where(x => x.OrderNo.Contains(relevant))
+            .Where(x => x.OrderNo.Contains(relevant) && x.PlantID.Contains(relevantPlantId))
             .ToListAsync();
         
         SortedSet<string> factories = new() { "KAL", "ACU", "THI" };
@@ -70,28 +71,8 @@ public sealed class DatabaseService : IDataService
         ];
     }
 
-    /// Sorts process name strings by their ProcessCode enum value when recognized,
-    /// falling back to alphabetical order for unknown names.
-    private sealed class EnumNameComparer<T> : IComparer<string> where T : struct, Enum
-    {
-        public int Compare(string? x, string? y)
-        {
-            int Rank(string? s){
-                if (s is null) return int.MaxValue;
-                foreach(var code in Enum.GetValues<T>())
-                {
-                    var value = Convert.ToInt32(code);
-                    if (value == 0) continue;
-                    if (s.Contains(code.ToString(), StringComparison.OrdinalIgnoreCase))
-                        return value;
-                }
-                //else
-                return int.MaxValue;
-            }
-            int rx = Rank(x), ry = Rank(y);
-            return rx != ry ? rx.CompareTo(ry) : StringComparer.Ordinal.Compare(x, y);// in case of a maxvalue tie sort alphabetically
-        }
-    }
+
+
 
     public async Task<List<IOperation>> GetOperationsTableData()
     {
@@ -99,7 +80,7 @@ public sealed class DatabaseService : IDataService
         var data = new List<IOperation>();
         
         var ops =  await ctx.Operations
-            .Where(x => x.OrderNo.Contains(relevant))
+            .Where(x => x.OrderNo.Contains(relevant) && x.PlantID.Contains(relevantPlantId))
             .ToListAsync();
 
         var orderNums = ops.Select(x => x.OrderNo).ToList();
