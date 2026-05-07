@@ -21,7 +21,25 @@
             <DependentUpon>App.axaml</DependentUpon>
         </Compile>
         <Compile Update="Controls\Header.axaml.cs">
-            <DependentUpon>MainWindow.axaml</DependentUpon>
+            <DependentUpon>Controls\Header.axaml</DependentUpon>
+        </Compile>
+        <Compile Update="Controls\Sidebar.axaml.cs">
+            <DependentUpon>Controls\Sidebar.axaml</DependentUpon>
+        </Compile>
+        <Compile Update="Controls\OperationsTable.axaml.cs">
+            <DependentUpon>Controls\OperationsTable.axaml</DependentUpon>
+        </Compile>
+        <Compile Update="Controls\PageTitle.axaml.cs">
+            <DependentUpon>Controls\PageTitle.axaml</DependentUpon>
+        </Compile>
+        <Compile Update="Controls\Topbar.axaml.cs">
+            <DependentUpon>Controls\Topbar.axaml</DependentUpon>
+        </Compile>
+        <Compile Update="Controls\Card.axaml.cs">
+            <DependentUpon>Controls\Card.axaml</DependentUpon>
+        </Compile>
+        <Compile Update="Controls\Dashboard.axaml.cs">
+            <DependentUpon>Controls\Dashboard.axaml</DependentUpon>
         </Compile>
         <Compile Update="Views\MainWindow.axaml.cs">
             <DependentUpon>MainWindow.axaml</DependentUpon>

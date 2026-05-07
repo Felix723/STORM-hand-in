@@ -18,7 +18,12 @@ public partial class MainViewModel : ObservableObject
 
     public ObservableCollection<OperationProgressViewModel> FilteredOperations { get; } = [];
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsHomeView))]
+    [NotifyPropertyChangedFor(nameof(IsDashboardView))]
     public ActiveView _activeView = ActiveView.Home;
+
+    public bool IsHomeView => ActiveView == ActiveView.Home;
+    public bool IsDashboardView => ActiveView == ActiveView.Dashboard;
 
     private readonly IDataService _service;
 

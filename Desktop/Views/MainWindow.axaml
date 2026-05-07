@@ -33,17 +33,21 @@
             Grid.Column="0" 
             DataContext="{Binding}" />
         
-        <controls:PageTitle 
-            Grid.Row="0" 
-            Grid.Column="1" 
-            DataContext="{Binding }">
-            
-        </controls:PageTitle>
+        <controls:Topbar
+            Grid.Row="0"
+            Grid.Column="1"
+            DataContext="{Binding}" />
         <controls:OperationsTable
             Grid.Row="1"
             Grid.Column="1"
-            DataContext="{Binding }">
+            DataContext="{Binding}"
+            IsVisible="{Binding IsHomeView}">
         </controls:OperationsTable>
+        <controls:Dashboard
+            Grid.Row="1"
+            Grid.Column="1"
+            IsVisible="{Binding IsDashboardView}">
+        </controls:Dashboard>
 
     </Grid>
 
