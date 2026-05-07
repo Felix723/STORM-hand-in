@@ -64,11 +64,12 @@ public class MockDatabaseService : IDataService
     private static OperationProgressViewModel MakeOp(string workOrder, string process, string machine, OperationCode op, int progress) =>
         new()
         {
+            Factory = "KAL",   // must come first — Operation/Progress setters read Factory via FactoryMeasure
             WorkOrder = workOrder,
             Process = process,
             Machine = machine,
             Operation = op,
-            Progress = progress
+            Progress = new OperationMeasure(progress, Measure.Percent),
         };
 
     public Task<List<IOperation>> GetOperationsTableData()
@@ -130,7 +131,7 @@ public class MockDatabaseService : IDataService
 
     public Task UpdateShopFloorData(IOperation op)
     {
-        _progressStore[(op.WorkOrder, op.Operation)] = op.Progress;
+        _progressStore[(op.WorkOrder, op.Operation)] = op.Progress.Value;
         return Task.CompletedTask;
     }
 

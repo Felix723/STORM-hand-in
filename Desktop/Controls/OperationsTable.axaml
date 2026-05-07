@@ -23,7 +23,8 @@
             <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="150" IsReadOnly="True"/>
             <DataGridTextColumn Header="Operation" Binding="{Binding Operation}" Width="120"/>
             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
-            <DataGridTextColumn Header="Progress" Binding="{Binding Progress}"/>
+            <DataGridTextColumn Header="Progress" Binding="{Binding Progress.Value}"/>
+            <DataGridTextColumn Header="Measure" Binding="{Binding Progress.Measure}"/>
     
             <!-- <DataGridTemplateColumn Header="Progress" Width="*"> -->
             <!--     <DataGridTemplateColumn.CellTemplate> -->
