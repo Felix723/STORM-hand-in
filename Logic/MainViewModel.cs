@@ -86,15 +86,18 @@ public partial class MainViewModel : ObservableObject
 
     private void ApplyFilter()
     {
-        var selectedLeaves = FilterOptions
-            .SelectMany(p => p.Children)
-            .Where(c => c.Selected)
+        // Group selected children by their parent.
+        // Within a group: OR (additive). Between groups: AND (eliminatory).
+        var selectedByParent = FilterOptions
+            .Select(parent => parent.Children.Where(c => c.Selected).ToList())
+            .Where(group => group.Count > 0)
             .ToList();
 
-        IEnumerable<IOperation> filtered = selectedLeaves.Count == 0
+        IEnumerable<IOperation> filtered = selectedByParent.Count == 0
             ? _allOperations
             : _allOperations.Where(op =>
-                selectedLeaves.Any(f => op.ToString()!.Contains(f.Title, StringComparison.CurrentCultureIgnoreCase)));
+                selectedByParent.All(group =>
+                    group.Any(f => op.ToString()!.Contains(f.Title, StringComparison.CurrentCultureIgnoreCase))));
 
         if (!string.IsNullOrEmpty(SearchText))
             filtered = filtered.Where(op =>
