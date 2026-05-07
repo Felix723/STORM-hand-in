@@ -19,10 +19,14 @@
 
         <controls:Card
             Title="First Work Orders [**]"
-            SubTitle="Binding  FilteredOperations.First().WorkOrder"
+            SubTitle="{Binding FirstWorkOrder.Process}"
+            ItaliaTitle="{Binding FirstWorkOrder.WorkOrder}"
             Grid.Column="0"
-            Margin="25 25 5 10"
-        />
+            Margin="25 25 5 10">
+            <controls:Card.CardContent>
+                <controls:Highlight />
+            </controls:Card.CardContent>
+        </controls:Card>
         <controls:Card
             Title="Saved Filter Options [//]"
             Grid.Row="0" Grid.Column="1"

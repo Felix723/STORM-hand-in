@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="clr-namespace:Logic;assembly=Logic"
+             xmlns:vmv="clr-namespace:Logic.ViewModels;assembly=Logic"
+             x:DataType="vm:MainViewModel"
+             x:Class="Desktop.Controls.Highlight">
+
+    <ItemsControl ItemsSource="{Binding FirstThreeItems}">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vmv:OperationProgressViewModel">
+                <StackPanel Margin="0 4 0 4">
+                    <TextBlock>
+                        <Run Text="Progress: "/>
+                        <Run Text="{Binding Progress.Value}"/>
+                        <Run Text=" "/>
+                        <Run Text="{Binding Progress.Measure}"/>
+                    </TextBlock>
+                    <TextBlock>
+                        <Run Text="{Binding Status}"/>
+                    </TextBlock>
+                </StackPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+</UserControl>

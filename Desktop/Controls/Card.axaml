@@ -9,6 +9,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <TextBlock
@@ -21,22 +22,25 @@
         <Border
             Background="DarkGray"
             BorderBrush="Pink"
-            Grid.RowSpan="2"
+            Grid.RowSpan="3"
             Grid.Row="1"/>
         <TextBlock
             Margin="10 0 0 0"
             Grid.Row="1"
-            Text="Binding SubTitle, ElementName=Root" VerticalAlignment="Top"
+            Text="{Binding SubTitle, ElementName=Root}"
+            VerticalAlignment="Top"
             FontSize="19"
         />
-        <StackPanel
+        <TextBlock
+            Margin="10 0 0 0"
             Grid.Row="2"
+            Text="{Binding ItaliaTitle, ElementName=Root}"
             VerticalAlignment="Top"
-            Orientation="Vertical"
-            Margin="10 0 0 0">
-            <TextBlock Text="Setup       |     Started   |"/>
-            <TextBlock Text="Running   |     Pending   |"/>
-            <TextBlock Text="Teardown |     Pending   |"/>
-        </StackPanel>
+            FontStyle="Italic"
+            FontSize="12"
+        />
+        <ContentControl
+            Grid.Row="3"
+            Content="{Binding CardContent, ElementName=Root}"/>
     </Grid>
 </UserControl>

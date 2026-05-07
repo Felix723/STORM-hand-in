@@ -20,10 +20,18 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHomeView))]
     [NotifyPropertyChangedFor(nameof(IsDashboardView))]
+    [NotifyPropertyChangedFor(nameof(FirstWorkOrder))]
+    [NotifyPropertyChangedFor(nameof(FirstThreeItems))]
     public ActiveView _activeView = ActiveView.Home;
 
     public bool IsHomeView => ActiveView == ActiveView.Home;
     public bool IsDashboardView => ActiveView == ActiveView.Dashboard;
+
+    public OperationProgressViewModel? FirstWorkOrder => FilteredOperations.FirstOrDefault();
+    public IEnumerable<OperationProgressViewModel>? FirstThreeItems => 
+        FilteredOperations
+            .Where(x => x.WorkOrder == FirstWorkOrder?.WorkOrder)
+            .Take(3) ?? null;
 
     private readonly IDataService _service;
 
