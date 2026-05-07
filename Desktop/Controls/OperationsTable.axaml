@@ -21,7 +21,7 @@
         <DataGrid.Columns>
             <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110"/>
             <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="150" IsReadOnly="True"/>
-            <DataGridTextColumn Header="Machine(s)" Binding="{Binding Machine}" Width="120"/>
+            <DataGridTextColumn Header="Operation" Binding="{Binding Operation}" Width="120"/>
             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100"/>
             <DataGridTextColumn Header="Progress" Binding="{Binding Progress}"/>
     

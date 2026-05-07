@@ -1,47 +1,148 @@
 using Domain;
 using Domain.Interfaces;
+using Logic.ViewModels;
 
 namespace Infrastructure.Mock.Services;
 
 public class MockDatabaseService : IDataService
 {
-    public Task<List<ITreeItem>> GetSidebarData()
+    // In-memory progress store: (WorkOrder, OperationCode) -> Progress
+    private readonly Dictionary<(string WorkOrder, OperationCode Op), int> _progressStore = new()
     {
-        throw new NotImplementedException();
-    }
+        // Pipe 1 — 19603-PID-404 Rev.02-IdmRev-01
+        // Carcass (PA) — all finished
+        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Setup),   100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Running), 100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.None),    100 }, // Teardown
+        // Inner liner (PB) — all finished
+        { ("19603-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.Setup),   100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.Running), 100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.None),    100 },
+        // Pressure Armor (PC) — all finished
+        { ("19603-PID-404 Rev.02-IdmRev-01-PC-01", OperationCode.Setup),   100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PC-01", OperationCode.Running), 100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PC-01", OperationCode.None),    100 },
+        // Tensile Armor (PD-PE) — all finished
+        { ("19603-PID-404 Rev.02-IdmRev-01-PD-PE-01", OperationCode.Setup),   100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PD-PE-01", OperationCode.Running), 100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PD-PE-01", OperationCode.None),    100 },
+        // 1st Outer Sheath (PF) — setup done, running in progress, teardown pending
+        { ("19603-PID-404 Rev.02-IdmRev-01-PF-01", OperationCode.Setup),   100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PF-01", OperationCode.Running),  66 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PF-01", OperationCode.None),      0 },
+        // Mounting/FAT (PY) — single Running row only (acceptance test, no setup/teardown)
+        { ("19603-PID-404 Rev.02-IdmRev-01-PY-01", OperationCode.Running),   0 },
+
+        // Pipe 2 — 19604-PID-404 Rev.02-IdmRev-01 (early stage)
+        // Carcass — finished
+        { ("19604-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Setup),   100 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Running), 100 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.None),    100 },
+        // Inner liner — setup done, running started
+        { ("19604-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.Setup),   100 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.Running),  35 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.None),      0 },
+        // Pressure Armor — pending
+        { ("19604-PID-404 Rev.02-IdmRev-01-PC-01", OperationCode.Setup),   0 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PC-01", OperationCode.Running), 0 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PC-01", OperationCode.None),    0 },
+        // Tensile Armor — pending
+        { ("19604-PID-404 Rev.02-IdmRev-01-PD-PE-01", OperationCode.Setup),   0 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PD-PE-01", OperationCode.Running), 0 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PD-PE-01", OperationCode.None),    0 },
+        // 1st Outer Sheath — pending
+        { ("19604-PID-404 Rev.02-IdmRev-01-PF-01", OperationCode.Setup),   0 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PF-01", OperationCode.Running), 0 },
+        { ("19604-PID-404 Rev.02-IdmRev-01-PF-01", OperationCode.None),    0 },
+        // Mounting/FAT — single Running row
+        { ("19604-PID-404 Rev.02-IdmRev-01-PY-01", OperationCode.Running), 0 },
+    };
+
+    private int GetProgress(string workOrder, OperationCode op) =>
+        _progressStore.TryGetValue((workOrder, op), out var p) ? p : 0;
+
+    private static OperationProgressViewModel MakeOp(string workOrder, string process, string machine, OperationCode op, int progress) =>
+        new()
+        {
+            WorkOrder = workOrder,
+            Process = process,
+            Machine = machine,
+            Operation = op,
+            Progress = progress
+        };
 
     public Task<List<IOperation>> GetOperationsTableData()
     {
-        throw new NotImplementedException();
+        var rows = new List<IOperation>();
+
+        void AddTriple(string wo, string process, string machine)
+        {
+            rows.Add(MakeOp(wo, process,    machine, OperationCode.Setup,   GetProgress(wo, OperationCode.Setup)));
+            rows.Add(MakeOp(wo, process,  machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
+            rows.Add(MakeOp(wo, process, machine, OperationCode.None,    GetProgress(wo, OperationCode.None)));
+        }
+
+        void AddFat(string wo, string machine)
+        {
+            rows.Add(MakeOp(wo, "Running", machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
+        }
+
+        // Pipe 1 — 19603
+        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PA-01",    "Carcass",          "Carcass-01");
+        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PB-01",    "Inner liner",      "InnerLiner-01");
+        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PC-01",    "Pressure Armor",   "PressureArmor-01");
+        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PD-PE-01", "Tensile Armor",    "TensileArmor-01");
+        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PF-01",    "1st Outer Sheath", "OuterSheath-01");
+        AddFat   ("19603-PID-404 Rev.02-IdmRev-01-PY-01",    "Mounting/FAT");
+
+        // Pipe 2 — 19604
+        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PA-01",    "Carcass",          "Carcass-01");
+        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PB-01",    "Inner liner",      "InnerLiner-01");
+        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PC-01",    "Pressure Armor",   "PressureArmor-01");
+        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PD-PE-01", "Tensile Armor",    "TensileArmor-01");
+        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PF-01",    "1st Outer Sheath", "OuterSheath-01");
+        AddFat   ("19604-PID-404 Rev.02-IdmRev-01-PY-01",    "Mounting/FAT");
+
+        return Task.FromResult(rows);
     }
 
-    public Task<List<IOperation>> GetOperationsMissingShopFloorData()
+    public Task<List<ITreeItem>> GetSidebarData()
     {
-        throw new NotImplementedException();
-    }
+        static FilterTreeItemViewModel MakeGroup(string title, IEnumerable<string> values) =>
+            new()
+            {
+                Title = title,
+                Children = values
+                    .Select(v => (ITreeItem)new FilterTreeItemViewModel { Title = v })
+                    .ToList()
+            };
 
-    public Task CreateShopFloorData(IOperation op)
-    {
-        throw new NotImplementedException();
-    }
+        List<ITreeItem> tree =
+        [
+            MakeGroup("Factories",  ["KAL", "ACU", "GTR"]),
+            MakeGroup("Processes",  ["Carcass", "Inner liner", "Pressure Armor", "Tensile Armor", "1st Outer Sheath", "Mounting/FAT"]),
+            MakeGroup("Operations", ["Setup", "Running", "Teardown"]),
+            MakeGroup("Status",     ["Pending", "Started", "Finished"]),
+        ];
 
-    public Task<IOperation?> GetShopFloorData(IOperation op)
-    {
-        throw new NotImplementedException();
+        return Task.FromResult(tree);
     }
 
     public Task UpdateShopFloorData(IOperation op)
     {
-        throw new NotImplementedException();
+        _progressStore[(op.WorkOrder, op.Operation)] = op.Progress;
+        return Task.CompletedTask;
     }
 
-    public Task DeleteShopFloorData(IOperation op)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<List<IOperation>> GetOperationsMissingShopFloorData() =>
+        Task.FromResult(new List<IOperation>());
 
-    public void Init()
-    {
-        throw new NotImplementedException();
-    }
+    public Task CreateShopFloorData(IOperation op) => Task.CompletedTask;
+
+    public Task<IOperation?> GetShopFloorData(IOperation op) =>
+        Task.FromResult<IOperation?>(null);
+
+    public Task DeleteShopFloorData(IOperation op) => Task.CompletedTask;
+
+    public void Init() { }
 }

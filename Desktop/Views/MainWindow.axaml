@@ -8,6 +8,7 @@
         xmlns:local="clr-namespace:Desktop;assembly=Desktop"
         x:Class="Desktop.Views.MainWindow"
         Title="GetStartedApp"
+        Background="{StaticResource BedrockBrush}"
         x:DataType="viewModel:MainViewModel"><!-- x:Key="Category" -->
 
     <Design.DataContext>

@@ -1,7 +1,8 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="BedrockBrush" Color="White"/>
-    <SolidColorBrush x:Key="DirtBrush" Color="AntiqueWhite"/>
-    <SolidColorBrush x:Key="ForegroundBrush" Color="Black"/>
-    <SolidColorBrush x:Key="BorderBrush" Color="AntiqueWhite"/>
+    <!-- Palette derived from the header image (Component9-Header.png) -->
+    <SolidColorBrush x:Key="BedrockBrush"   Color="#EDECEA"/><!-- main content background -->
+    <SolidColorBrush x:Key="DirtBrush"      Color="#E4E1DE"/><!-- sidebar background, slightly deeper -->
+    <SolidColorBrush x:Key="ForegroundBrush" Color="#3A4454"/><!-- dark navy, matches STORM logotype -->
+    <SolidColorBrush x:Key="BorderBrush"    Color="#C9C6C1"/><!-- subtle warm-gray separator -->
 </ResourceDictionary>

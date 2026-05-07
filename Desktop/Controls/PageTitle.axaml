@@ -14,7 +14,7 @@
     </Design.DataContext>    
     <Grid>
         <Border 
-            BorderBrush="Gray"
+            BorderBrush="{StaticResource BorderBrush}"
             BorderThickness="0 0 0 0.5"
             />
          </Grid>
