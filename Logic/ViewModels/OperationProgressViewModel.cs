@@ -11,7 +11,11 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
     public string Machine { get; init; } = string.Empty;
     public string Factory { get; init; } = string.Empty;
     public OperationCode Operation { get; set; } = OperationCode.None;
-
+    public OperationMeasure Progress => new(Value, Measure);
+    
+    [ObservableProperty]
+    private Measure _measure;
+    
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Status))]
     [NotifyPropertyChangedFor(nameof(MaxProgress))]
@@ -19,13 +23,7 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
     [NotifyPropertyChangedFor(nameof(Progress))]
     private int _value;
 
-    public Measure Measure => 
-        Operation == OperationCode.Running
-        && FactoryConfiguration.MeasureByFactory.TryGetValue(Factory, out var m)
-        ? m
-        : Measure.Percent;
     
-    public OperationMeasure Progress => new(Value, Measure);
 
     // This should be set by the database
     private int? _maxProgress;

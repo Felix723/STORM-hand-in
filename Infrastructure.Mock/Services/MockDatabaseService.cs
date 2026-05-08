@@ -64,12 +64,15 @@ public class MockDatabaseService : IDataService
     private static OperationProgressViewModel MakeOp(string workOrder, string process, string machine, OperationCode op, int progress) =>
         new()
         {
-            Factory = "KAL", // use these to make the Measure instantly
+            Factory = "KAL",
             WorkOrder = workOrder,
             Process = process,
             Machine = machine,
             Operation = op,
             Value = progress,
+            Measure = op == OperationCode.Running && FactoryConfiguration.MeasureByFactory.TryGetValue("KAL", out var m)
+                ? m
+                : Measure.Percent,
         };
 
     public Task<List<IOperation>> GetOperationsTableData()
