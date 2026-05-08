@@ -28,8 +28,8 @@
             <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="120"/>
             <DataGridTextColumn Header="Operation" Binding="{Binding Operation}" Width="150" IsReadOnly="True" CanUserSort="False" />
             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" IsReadOnly="True" CanUserSort="False"/>
-            <DataGridTextColumn Header="Progress" Binding="{Binding Progress.Value}" Width="100" CanUserSort="False"/>
-            <DataGridTextColumn Header="Measure" Binding="{Binding Progress.Measure}" Width="*" CanUserSort="False"/>
+            <DataGridTextColumn Header="Progress" Binding="{Binding Value}" Width="100" CanUserSort="False"/>
+            <DataGridTextColumn Header="Measure" Binding="{Binding Measure}" Width="*" CanUserSort="False"/>
         </DataGrid.Columns>
     </DataGrid>
 </UserControl>

@@ -64,12 +64,12 @@ public class MockDatabaseService : IDataService
     private static OperationProgressViewModel MakeOp(string workOrder, string process, string machine, OperationCode op, int progress) =>
         new()
         {
-            Factory = "KAL",   // must come first — Operation/Progress setters read Factory via FactoryMeasure
+            Factory = "KAL", // use these to make the Measure instantly
             WorkOrder = workOrder,
             Process = process,
             Machine = machine,
             Operation = op,
-            Progress = new OperationMeasure(progress, Measure.Percent),
+            Value = progress,
         };
 
     public Task<List<IOperation>> GetOperationsTableData()
