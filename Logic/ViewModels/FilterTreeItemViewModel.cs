@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Domain;
@@ -8,27 +10,58 @@ namespace Logic.ViewModels;
 public partial class FilterTreeItemViewModel : ObservableObject, ITreeItem
 {
     public string Title { get; set; }
-    public List<ITreeItem> Children { get; set; } = [];
+    
+    [ObservableProperty] public List<ITreeItem> _children = [];
 
-    [ObservableProperty]
-    private bool _selected;
-
+    [ObservableProperty] private bool? _selected = false;
+    
     [RelayCommand]
     public void Click()
     {
         Selected = !Selected;
-        SetChildrenSelected(Children, Selected);
+        
+        //Parent check
+        if (Children.Count > 0)
+        {
+            Selected ??= true;
+            SetChildrenSelected(Children, Selected);
+        }
     }
 
-    private static void SetChildrenSelected(IEnumerable<ITreeItem> children, bool value)
+    private static void SetChildrenSelected(IEnumerable<ITreeItem> children, bool? value)
     {
         foreach (var child in children)
         {
-            child.Selected = value;
+            
+            child.Selected = value!.Value;//suppressing null to use for three state
             SetChildrenSelected(child.Children, value);
         }
     }
 
-    //public voi
+    partial void OnChildrenChanged(List<ITreeItem> value) // again used only for initilization as the reference to _children never changes
+    {
+        foreach (var child in value)
+        {
+            if (child is ObservableObject observableChild)
+            {
+                observableChild.PropertyChanged += (s, e) =>
+                {
+                    if (e.PropertyName == nameof(ITreeItem.Selected))
+                    {
+                        UpdateStateFromChildren();
+                    }
+                };
+            }
+        }
+    }
 
+    public void UpdateStateFromChildren()
+    {
+        var anySelected = Children.Any(c => c.Selected != false);
+        var allSelected = Children.All(c => c.Selected == true);
+
+        if (allSelected) Selected = true;
+        else if (anySelected) Selected = null; // Enter the null state
+        else Selected = false;
+    }
 }

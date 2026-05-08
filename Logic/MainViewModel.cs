@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Domain;
@@ -43,6 +44,7 @@ public partial class MainViewModel : ObservableObject
         _service = service;
         LoadDataAsync();
     }
+
     //public MainViewModel() : this(new MockDatabaseService()) { }
 
     private async void LoadDataAsync()
@@ -72,7 +74,7 @@ public partial class MainViewModel : ObservableObject
         {
             var node = (FilterTreeItemViewModel) item;
             System.Diagnostics.Debug.WriteLine($"Adding {node.Title}");
-            foreach (var child in node.Children) System.Diagnostics.Debug.WriteLine($"Adding {child.Title}");
+            // foreach (var child in node.Children) System.Diagnostics.Debug.WriteLine($"Adding {child.Title}");
             RegisterPropertyChanged(node);
             FilterOptions.Add(node);
         }
@@ -80,7 +82,10 @@ public partial class MainViewModel : ObservableObject
 
     private void RegisterPropertyChanged(FilterTreeItemViewModel item)
     {
-        item.PropertyChanged += (_, _) => ApplyFilter();
+        item.PropertyChanged += (_, _) =>
+        {
+            ApplyFilter();
+        };
         foreach (var child in item.Children)
             RegisterPropertyChanged((FilterTreeItemViewModel)child);
     }
@@ -92,7 +97,7 @@ public partial class MainViewModel : ObservableObject
         // Group selected children by their parent.
         // Within a group: OR (additive). Between groups: AND (eliminatory).
         var selectedByParent = FilterOptions
-            .Select(parent => parent.Children.Where(c => c.Selected).ToList())
+            .Select(parent => parent.Children.Where(c => c.Selected?? false).ToList())
             .Where(group => group.Count > 0)
             .ToList();
 
@@ -110,7 +115,7 @@ public partial class MainViewModel : ObservableObject
         foreach (var op in filtered)
             FilteredOperations.Add((OperationProgressViewModel)op);
     }
-
+    
     [RelayCommand]
     private void ClearAll()
     {

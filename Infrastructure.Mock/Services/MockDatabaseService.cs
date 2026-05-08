@@ -61,8 +61,8 @@ public class MockDatabaseService : IDataService
     private int GetProgress(string workOrder, OperationCode op) =>
         _progressStore.TryGetValue((workOrder, op), out var p) ? p : 0;
 
-    private static OperationProgressViewModel MakeOp(string workOrder, string process, string machine, OperationCode op, int progress) =>
-        new()
+    private static OperationProgressViewModel MakeOp(IDataService s, string workOrder, string process, string machine, OperationCode op, int progress) =>
+        new(s)
         {
             Factory = "KAL",
             WorkOrder = workOrder,
@@ -81,14 +81,14 @@ public class MockDatabaseService : IDataService
 
         void AddTriple(string wo, string process, string machine)
         {
-            rows.Add(MakeOp(wo, process,    machine, OperationCode.Setup,   GetProgress(wo, OperationCode.Setup)));
-            rows.Add(MakeOp(wo, process,  machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
-            rows.Add(MakeOp(wo, process, machine, OperationCode.Teardown,    GetProgress(wo, OperationCode.Teardown)));
+            rows.Add(MakeOp(this,wo, process,    machine, OperationCode.Setup,   GetProgress(wo, OperationCode.Setup)));
+            rows.Add(MakeOp(this,wo, process,  machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
+            rows.Add(MakeOp(this,wo, process, machine, OperationCode.Teardown,    GetProgress(wo, OperationCode.Teardown)));
         }
 
         void AddFat(string wo, string machine)
         {
-            rows.Add(MakeOp(wo, machine, machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
+            rows.Add(MakeOp(this, wo, machine, machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
         }
 
         // Pipe 1 — 19603

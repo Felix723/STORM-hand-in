@@ -60,6 +60,7 @@
                         IsChecked="{Binding Selected, Mode=OneWay}"
                         Command="{Binding Path=ClickCommand}"
                         HorizontalContentAlignment="Stretch"
+                        IsThreeState="True"
                         HorizontalAlignment="Stretch">
                         <CheckBox.Content>
                             <TextBlock

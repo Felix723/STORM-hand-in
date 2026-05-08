@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Domain;
 using Domain.Interfaces;
@@ -24,6 +25,7 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
     private int _value;
 
     
+    private readonly IDataService _service;
 
     // This should be set by the database
     private int? _maxProgress;
@@ -59,7 +61,20 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
         Measure.Meter   => $"{Value}/{MaxProgress} m",
         _               => Value.ToString()
     };
-
+    public OperationProgressViewModel(IDataService service) 
+    {
+        _service = service;
+        this.PropertyChanged += OnPropertyChanged;
+    }
     // To use for filtereing in mainviewmodel
     public override string ToString() => WorkOrder + Process + Factory + Operation + Status + Value;
+    
+    private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Progress))
+        {
+            Console.WriteLine("Lets do this later");
+            // _service.UpdateShopFloorData(this);
+        }
+    }
 }
