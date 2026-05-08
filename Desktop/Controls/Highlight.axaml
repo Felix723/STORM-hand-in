@@ -11,17 +11,26 @@
     <ItemsControl ItemsSource="{Binding FirstThreeItems}">
         <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vmv:OperationProgressViewModel">
-                <StackPanel Margin="0 4 0 4">
-                    <TextBlock>
-                        <Run Text="Progress: "/>
-                        <Run Text="{Binding Progress.Value}"/>
-                        <Run Text=" "/>
-                        <Run Text="{Binding Progress.Measure}"/>
-                    </TextBlock>
-                    <TextBlock>
-                        <Run Text="{Binding Status}"/>
-                    </TextBlock>
-                </StackPanel>
+                <DockPanel Margin="0 8 0 5">
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="{Binding Operation}"
+                               Width="80"
+                               Foreground="#888888"
+                               VerticalAlignment="Center"/>
+                    <Grid DockPanel.Dock="Right"
+                          VerticalAlignment="Center">
+                        <ProgressBar Height="20"
+                                     Minimum="0"
+                                     Maximum="{Binding MaxProgress}"
+                                     Value="{Binding Progress.Value}"
+                                     ShowProgressText="False"/>
+                        <TextBlock Text = "{Binding MaxProgressLabel}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontSize="11"
+                                   FontFamily="Cascadia Code, Consolas, Courier New, monospace"/>
+                    </Grid>
+                </DockPanel>
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>

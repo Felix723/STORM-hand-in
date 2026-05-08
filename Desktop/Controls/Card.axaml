@@ -20,8 +20,8 @@
             FontSize="24"
         />
         <Border
-            Background="DarkGray"
-            BorderBrush="Pink"
+            Background="{StaticResource DirtBrush}"
+            BorderBrush="{StaticResource BorderBrush}"
             Grid.RowSpan="3"
             Grid.Row="1"/>
         <TextBlock
@@ -40,6 +40,7 @@
             FontSize="12"
         />
         <ContentControl
+            Margin="10 0 10 0"
             Grid.Row="3"
             Content="{Binding CardContent, ElementName=Root}"/>
     </Grid>

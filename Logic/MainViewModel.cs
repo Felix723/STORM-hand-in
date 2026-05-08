@@ -10,13 +10,16 @@ namespace Logic;
 public partial class MainViewModel : ObservableObject
 {
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FirstWorkOrder))]
+    [NotifyPropertyChangedFor(nameof(FirstThreeItems))]
     private string _searchText = "";
 
     private List<IOperation> _allOperations = [];
 
     public ObservableCollection<FilterTreeItemViewModel> FilterOptions { get; } = [];
-
+    
     public ObservableCollection<OperationProgressViewModel> FilteredOperations { get; } = [];
+    
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHomeView))]
     [NotifyPropertyChangedFor(nameof(IsDashboardView))]
@@ -28,8 +31,8 @@ public partial class MainViewModel : ObservableObject
     public bool IsDashboardView => ActiveView == ActiveView.Dashboard;
 
     public OperationProgressViewModel? FirstWorkOrder => FilteredOperations.FirstOrDefault();
-    public IEnumerable<OperationProgressViewModel>? FirstThreeItems => 
-        FilteredOperations
+    public IEnumerable<IOperation>? FirstThreeItems => 
+        _allOperations
             .Where(x => x.WorkOrder == FirstWorkOrder?.WorkOrder)
             .Take(3) ?? null;
 
