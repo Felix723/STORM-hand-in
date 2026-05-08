@@ -70,7 +70,7 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
         }
         Status = Progress switch // progress is a OperationMeasure to pattern match
         {
-                { Measure: _ } measure when measure.Value == MeasureDefault => StatusCode.Finished,
+                { Measure: _ } measure when measure.Value == MaxProgress => StatusCode.Finished,
                 { Measure: _, Value: > 0 }                                  => StatusCode.Started,
                 _                                                           => StatusCode.Pending
         };
