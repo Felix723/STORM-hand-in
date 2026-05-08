@@ -22,7 +22,7 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
     [NotifyPropertyChangedFor(nameof(MaxProgress))]
     [NotifyPropertyChangedFor(nameof(MaxProgressLabel))]
     [NotifyPropertyChangedFor(nameof(Progress))]
-    private int _value;
+    private int _value = -1;
 
     
     private readonly IDataService _service;
@@ -64,17 +64,19 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
     public OperationProgressViewModel(IDataService service) 
     {
         _service = service;
-        this.PropertyChanged += OnPropertyChanged;
     }
     // To use for filtereing in mainviewmodel
     public override string ToString() => WorkOrder + Process + Factory + Operation + Status + Value;
-    
-    private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
+
+
+    partial void OnValueChanged(int oldValue, int newValue)
     {
-        if (e.PropertyName == nameof(Progress))
+        if (oldValue == -1)
         {
-            Console.WriteLine("Lets do this later");
-            // _service.UpdateShopFloorData(this);
+            return;
         }
+        Console.WriteLine("I should obly run when the progress is changing after init:");
+        _service.UpdateShopFloorData(this);
+        
     }
 }

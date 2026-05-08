@@ -57,15 +57,7 @@ public partial class MainViewModel : ObservableObject
         foreach (var op in operations)
         {
             var vm = (OperationProgressViewModel)op;
-            vm.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(OperationProgressViewModel.Progress))
-                {
-                    System.Diagnostics.Debug.WriteLine("Persisting progress change");
-                    _service.UpdateShopFloorData(vm);
-                }
-            };
-            FilteredOperations.Add(vm);
+           FilteredOperations.Add(vm);
         }
 
         FilterOptions.Clear();
