@@ -68,7 +68,7 @@ public class MockDatabaseService : IDataService
             WorkOrder = workOrder,
             Process = process,
             Machine = machine,
-            Operation = op,
+            Operation = {OpCode = op},
             Value = progress,
             Measure = op == OperationCode.Running && FactoryConfiguration.MeasureByFactory.TryGetValue("KAL", out var m)
                 ? m
@@ -144,7 +144,7 @@ public class MockDatabaseService : IDataService
 
     public Task UpdateShopFloorData(IOperation op)
     {
-        _progressStore[(op.WorkOrder, op.Operation)] = op.Progress.Value;
+        _progressStore[(op.WorkOrder, op.Operation.OpCode)] = op.Progress.Value;
         return Task.CompletedTask;
     }
 

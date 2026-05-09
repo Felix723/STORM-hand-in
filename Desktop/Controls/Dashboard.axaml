@@ -12,10 +12,6 @@
             <ColumnDefinition />
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="650"/>
-            <RowDefinition Height="250"/>
-        </Grid.RowDefinitions>
 
         <controls:Card
             Title="First Work Orders [**]"
@@ -27,10 +23,26 @@
                 <controls:Highlight />
             </controls:Card.CardContent>
         </controls:Card>
-        <controls:Card
-            Title="[//]"
-            Grid.Row="0" Grid.Column="1"
-            Margin="5 25 10 10"
-        />
+
+        <StackPanel Grid.Column="1" Spacing="15" Margin="5 25 10 10">
+            <controls:Card Title="Setup"
+                           IsVisible="{Binding showSetupTodos}" >
+                <controls:Card.CardContent>
+                    <controls:OperationsTodo
+                        WorkOrder="{Binding FirstWorkOrder}"
+                        Title="{Binding TodoTitle}"
+                        />
+                </controls:Card.CardContent>
+            </controls:Card>
+            <controls:Card Title="Teardown"
+                           IsVisible="{Binding showTeardownTodos}"
+                           >
+                <controls:Card.CardContent>
+                    <controls:OperationsTodo
+                        WorkOrder="{Binding LastWorkOrder}"
+                        Title="Teardown" />
+                </controls:Card.CardContent>
+            </controls:Card>
+        </StackPanel>
     </Grid>
 </UserControl>

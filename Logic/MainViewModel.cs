@@ -10,6 +10,7 @@ namespace Logic;
 
 public partial class MainViewModel : ObservableObject
 {
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FirstWorkOrder))]
     [NotifyPropertyChangedFor(nameof(FirstThreeItems))]
@@ -25,7 +26,10 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsHomeView))]
     [NotifyPropertyChangedFor(nameof(IsDashboardView))]
     [NotifyPropertyChangedFor(nameof(FirstWorkOrder))]
+    [NotifyPropertyChangedFor(nameof(LastWorkOrder))]
     [NotifyPropertyChangedFor(nameof(FirstThreeItems))]
+    [NotifyPropertyChangedFor(nameof(showTeardownTodos))]
+    [NotifyPropertyChangedFor(nameof(showSetupTodos))]
     public ActiveView _activeView = ActiveView.Home;
 
     public bool IsHomeView => ActiveView == ActiveView.Home;
@@ -36,6 +40,19 @@ public partial class MainViewModel : ObservableObject
         _allOperations
             .Where(x => x.WorkOrder == FirstWorkOrder?.WorkOrder)
             .Take(3) ?? null;
+    public OperationProgressViewModel? LastWorkOrder => (OperationProgressViewModel)FirstThreeItems.LastOrDefault();
+    // if firstthree.first().Status !=StatusCodeFinisehd 
+    //      bool show Setup = true ? false
+    //if  firstthreee.[2].Status !=StatusCodeFinsished
+    public bool showSetupTodos => FirstThreeItems != null && FirstThreeItems.First().Status != StatusCode.Finished;
+    public bool showTeardownTodos => FirstThreeItems != null && FirstThreeItems.Last().Status != StatusCode.Finished;
+    
+    [ObservableProperty]
+    private static int _todosAmount = 6;
+    public string TodoTitle => $"Todo's: {TodosAmount}";
+    
+    public ObservableCollection<OperationTodoViewModel> OperationsTodos { get; } =
+        new(Enumerable.Range(0, _todosAmount).Select(_ => new OperationTodoViewModel()));
 
     private readonly IDataService _service;
 
@@ -125,7 +142,7 @@ public partial class MainViewModel : ObservableObject
     private void Dashboard()
     {
         ActiveView = ActiveView.Dashboard;
-        System.Diagnostics.Debug.WriteLine($"active view is now: ${ActiveView}");
+        System.Diagnostics.Debug.WriteLine($"active view is now: ${ActiveView} and {LastWorkOrder}" );
     }
     [RelayCommand]
     private void Home()

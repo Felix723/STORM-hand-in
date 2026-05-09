@@ -1,4 +1,6 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Reflection.Emit;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Domain;
 using Domain.Interfaces;
@@ -11,7 +13,12 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
     public string Process { get; set; } = string.Empty;
     public string Machine { get; init; } = string.Empty;
     public string Factory { get; init; } = string.Empty;
-    public OperationCode Operation { get; set; } = OperationCode.None;
+
+    public OperationTask Operation { get; set; } = new OperationTask()
+    {
+         OpCode = OperationCode.None, OperationsTodos =
+            new(Enumerable.Range(0, 5).Select(_ => new OperationTodoViewModel()))
+    };
     public OperationMeasure Progress => new(Value, Measure);
     
     [ObservableProperty]

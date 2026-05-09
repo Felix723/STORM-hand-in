@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             xmlns:vm="clr-namespace:Logic;assembly=Logic"
+             xmlns:vmv="clr-namespace:Logic.ViewModels;assembly=Logic"
+             xmlns:domain="clr-namespace:Domain;assembly=Domain"
+             x:DataType="vm:MainViewModel"
+             x:Name="Root"
+             x:Class="Desktop.Controls.OperationsTodo">
+    <StackPanel>
+        <TextBlock Text="{Binding Title, ElementName=Root}" />
+    <ItemsControl ItemsSource="{Binding WorkOrder.Operation.OperationsTodos, ElementName=Root}">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vmv:OperationTodoViewModel">
+                <DockPanel Margin="0 8 0 5">
+                    <TextBox DockPanel.Dock="Left"
+                               Text="{Binding Todo}"
+                               Watermark="New todo"
+                               Width="150"
+                               Foreground="#888888"
+                               Background="Pink"
+                               VerticalAlignment="Center"/>
+                    <CheckBox DockPanel.Dock="Right" 
+                              HorizontalAlignment="Right"
+                              Margin="0 0 0 0"
+                              IsChecked="{Binding Marked}"
+                              Command="{Binding ClickCommand}"
+                          VerticalAlignment="Center"/>
+                </DockPanel>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    </StackPanel>
+    
+</UserControl>
