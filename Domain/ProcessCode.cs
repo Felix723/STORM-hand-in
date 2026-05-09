@@ -1,12 +1,17 @@
 ﻿namespace Domain;
 
-public enum ProcessCode : int //known processes aka machines making a part of the pipe
+//<summary>
+// Determines order of processes recieved as string,
+// Then the order is determined by EnumNameComparere in the Domain solution.
+//<summary>
+public enum ProcessCode : int 
 {
     None= 0,
-    Carcass1 = 10,
-    Carcass2 = 20,
-    InnerLiner = 30,
-    Pressure = 40,
-    Tensile = 50,
-    Outer = 60
+    Carcass = 10,
+    Inner = 20,
+    Pressure = 30,
+    Tensile = 40,
+    Insulation = 50,
+    FirstOuterSheath = 60,
+    SecondOuterSheath= 70,
 }

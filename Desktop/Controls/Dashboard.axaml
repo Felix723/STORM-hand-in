@@ -28,7 +28,7 @@
             </controls:Card.CardContent>
         </controls:Card>
         <controls:Card
-            Title="Saved Filter Options [//]"
+            Title="[//]"
             Grid.Row="0" Grid.Column="1"
             Margin="5 25 10 10"
         />

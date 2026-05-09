@@ -1,8 +1,8 @@
-﻿namespace Infrastructure.Windows
+﻿namespace Domain
 {
     /// Sorts process name strings by their ProcessCode enum value when recognized,
     /// falling back to alphabetical order for unknown names.
-    internal class EnumNameComparer<T> : IComparer<string> where T : struct, Enum
+    public class EnumNameComparer<T> : IComparer<string> where T : struct, Enum
     {
         public int Compare(string? x, string? y)
         {
