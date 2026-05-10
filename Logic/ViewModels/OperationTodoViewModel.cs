@@ -6,7 +6,7 @@ namespace Logic.ViewModels;
 
 public partial class OperationTodoViewModel : ObservableObject, ITodo
 {
-    [ObservableProperty] private string _todo = string.Empty;
+    [ObservableProperty] private string _todo = string.Empty; // 
     [ObservableProperty] private bool _marked = false; //Marked
 
     [RelayCommand]

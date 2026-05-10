@@ -90,11 +90,15 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
     [RelayCommand]
     private void UpdateProgressClick()
     {
-        var divisableby = Operation.OperationsTodos.Count(x => x.Todo.Length > 0);
-        var todosFilled = Operation.OperationsTodos.Count(x => x.Marked);
+        double createdTodos = Operation.OperationsTodos.Count(x => x.Todo.Length > 0);
+        int todosFilled = Operation.OperationsTodos.Count(x => x.Marked);
+        
+        if (createdTodos < todosFilled) createdTodos = todosFilled;
+        if (createdTodos*todosFilled == 0) return;
 
-        if(divisableby*todosFilled == 0) return;
-        var _progress = (todosFilled / divisableby * MaxProgress);
-        Value = _progress;
+        double _progress = todosFilled / createdTodos;// percentage of completed tasks
+        var remaining = MaxProgress - Value;
+        var completedOfRemaining = _progress * remaining;
+        Value = (int)completedOfRemaining + Value;
     }
 }
