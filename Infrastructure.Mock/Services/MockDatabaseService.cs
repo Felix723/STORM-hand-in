@@ -11,9 +11,9 @@ public class MockDatabaseService : IDataService
     {
         // Pipe 1 — 19603-PID-404 Rev.02-IdmRev-01 (almost finshed
         // Carcass (PA) — all finished
-        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Setup),   100 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Setup),   99 },
         { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Running), 5000 },
-        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Teardown), 100 }, // Teardown
+        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Teardown), 99 }, // Teardown
         // Inner liner (PB) — all finished
         { ("19603-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.Setup),   100 },
         { ("19603-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.Running), 5000 },

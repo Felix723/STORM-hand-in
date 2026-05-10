@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Reflection.Emit;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Domain;
 using Domain.Interfaces;
 
@@ -17,7 +18,7 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
     public OperationTask Operation { get; set; } = new OperationTask()
     {
          OpCode = OperationCode.None, OperationsTodos =
-            new(Enumerable.Range(0, 5).Select(_ => new OperationTodoViewModel()))
+            new(Enumerable.Range(0, 6).Select(_ => new OperationTodoViewModel()))
     };
     public OperationMeasure Progress => new(Value, Measure);
     
@@ -82,8 +83,18 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
         {
             return;
         }
-        Console.WriteLine("I should obly run when the progress is changing after init:");
         _service.UpdateShopFloorData(this);
         
+    }
+
+    [RelayCommand]
+    private void UpdateProgressClick()
+    {
+        var divisableby = Operation.OperationsTodos.Count(x => x.Todo.Length > 0);
+        var todosFilled = Operation.OperationsTodos.Count(x => x.Marked);
+
+        if(divisableby*todosFilled == 0) return;
+        var _progress = (todosFilled / divisableby * MaxProgress);
+        Value = _progress;
     }
 }

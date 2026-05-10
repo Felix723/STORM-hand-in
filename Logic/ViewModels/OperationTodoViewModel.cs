@@ -7,7 +7,7 @@ namespace Logic.ViewModels;
 public partial class OperationTodoViewModel : ObservableObject, ITodo
 {
     [ObservableProperty] private string _todo = string.Empty;
-    [ObservableProperty] public bool _marked = false;
+    [ObservableProperty] private bool _marked = false; //Marked
 
     [RelayCommand]
     public void Click()

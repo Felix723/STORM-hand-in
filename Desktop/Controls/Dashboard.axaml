@@ -7,40 +7,46 @@
              x:DataType="vm:MainViewModel"
              x:Class="Desktop.Controls.Dashboard"
              xmlns:controls="clr-namespace:Desktop.Controls;assembly=Desktop">
-    <Grid>
+    <Grid Margin="25">
         <Grid.ColumnDefinitions>
             <ColumnDefinition />
             <ColumnDefinition />
         </Grid.ColumnDefinitions>
 
         <controls:Card
-            Title="First Work Orders [**]"
+            Title="Operations"
             SubTitle="{Binding FirstWorkOrder.Process}"
             ItaliaTitle="{Binding FirstWorkOrder.WorkOrder}"
+            ToolTip="A visual highlight of the operations related to the first work order entry in the Home table."
             Grid.Column="0"
-            Margin="25 25 5 10">
+            Margin="0 0 10 0">
             <controls:Card.CardContent>
                 <controls:Highlight />
             </controls:Card.CardContent>
         </controls:Card>
 
-        <StackPanel Grid.Column="1" Spacing="15" Margin="5 25 10 10">
+        <StackPanel Grid.Column="1" Spacing="15" Margin="0" Height="500" VerticalAlignment="Top">
             <controls:Card Title="Setup"
-                           IsVisible="{Binding showSetupTodos}" >
+                           SubTitle="Todo's"
+                           ItaliaTitle="Add your Setup todo's here, update the progress for each finished todo"
+                           ToolTip="A list of todos that add up to complete(100%) progress for setup"
+                           IsVisible="{Binding showSetupTodos}"
+                           Height="250" >
                 <controls:Card.CardContent>
                     <controls:OperationsTodo
-                        WorkOrder="{Binding FirstWorkOrder}"
-                        Title="{Binding TodoTitle}"
-                        />
+                        WorkOrder="{Binding FirstWorkOrder}"/>
                 </controls:Card.CardContent>
             </controls:Card>
             <controls:Card Title="Teardown"
+                           SubTitle="Todo's"
+                           ItaliaTitle="Add your Teardown todo's here, update the progress for each finished todo"
+                           ToolTip="A list of todos that add up to complete(100%) progress for setup"
                            IsVisible="{Binding showTeardownTodos}"
-                           >
-                <controls:Card.CardContent>
+                           Height="250" >
+                <controls:Card.CardContent >
                     <controls:OperationsTodo
                         WorkOrder="{Binding LastWorkOrder}"
-                        Title="Teardown" />
+                        />
                 </controls:Card.CardContent>
             </controls:Card>
         </StackPanel>

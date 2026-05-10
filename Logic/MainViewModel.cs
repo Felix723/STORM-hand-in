@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Domain;
@@ -14,6 +13,9 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FirstWorkOrder))]
     [NotifyPropertyChangedFor(nameof(FirstThreeItems))]
+    [NotifyPropertyChangedFor(nameof(LastWorkOrder))]
+    [NotifyPropertyChangedFor(nameof(showTeardownTodos))]
+    [NotifyPropertyChangedFor(nameof(showSetupTodos))]
     private string _searchText = "";
 
     private List<IOperation> _allOperations = [];
@@ -41,19 +43,12 @@ public partial class MainViewModel : ObservableObject
             .Where(x => x.WorkOrder == FirstWorkOrder?.WorkOrder)
             .Take(3) ?? null;
     public OperationProgressViewModel? LastWorkOrder => (OperationProgressViewModel)FirstThreeItems.LastOrDefault();
-    // if firstthree.first().Status !=StatusCodeFinisehd 
+    // if firstthree.first().Status !=StaVtusCodeFinisehd 
     //      bool show Setup = true ? false
     //if  firstthreee.[2].Status !=StatusCodeFinsished
     public bool showSetupTodos => FirstThreeItems != null && FirstThreeItems.First().Status != StatusCode.Finished;
     public bool showTeardownTodos => FirstThreeItems != null && FirstThreeItems.Last().Status != StatusCode.Finished;
     
-    [ObservableProperty]
-    private static int _todosAmount = 6;
-    public string TodoTitle => $"Todo's: {TodosAmount}";
-    
-    public ObservableCollection<OperationTodoViewModel> OperationsTodos { get; } =
-        new(Enumerable.Range(0, _todosAmount).Select(_ => new OperationTodoViewModel()));
-
     private readonly IDataService _service;
 
     public MainViewModel(IDataService service)

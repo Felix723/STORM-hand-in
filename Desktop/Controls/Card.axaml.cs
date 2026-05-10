@@ -13,6 +13,9 @@ public partial class Card : UserControl
     
     public static readonly StyledProperty<string> ItaliaTitleProperty =
         AvaloniaProperty.Register<Card, string>(nameof(ItaliaTitle));
+    
+    public static readonly StyledProperty<string> TooltipProperty =
+        AvaloniaProperty.Register<Card, string>(nameof(ToolTip));
 
     public static readonly StyledProperty<Control?> CardContentProperty =
         AvaloniaProperty.Register<Card, Control?>(nameof(CardContent));
@@ -30,8 +33,13 @@ public partial class Card : UserControl
     }
     public string ItaliaTitle
     {
-        get => GetValue(SubTitleProperty);
-        set => SetValue(SubTitleProperty, value);
+        get => GetValue(ItaliaTitleProperty);
+        set => SetValue(ItaliaTitleProperty, value);
+    }
+    public string ToolTip
+    {
+        get => GetValue(TooltipProperty);
+        set => SetValue(TooltipProperty, value);
     }
 
     public Control? CardContent
