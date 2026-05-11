@@ -5,7 +5,7 @@
         mc:Ignorable="d" d:DesignWidth="1440" d:DesignHeight="1200"
         xmlns:controls="clr-namespace:Desktop.Controls"
         xmlns:viewModel="clr-namespace:Logic;assembly=STORM.Logic"
-        xmlns:local="clr-namespace:Desktop;assembly=Desktop"
+        xmlns:local="clr-namespace:Desktop;assembly=STORM.Prototype"
         x:Class="Desktop.Views.MainWindow"
         Title="GetStartedApp"
         Background="{StaticResource BedrockBrush}"

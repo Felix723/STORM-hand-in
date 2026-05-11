@@ -72,7 +72,7 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
         _service = service;
     }
     // To use for filtereing in mainviewmodel
-    public override string ToString() => WorkOrder + Process + Factory + Operation + Status + Value;
+    public override string ToString() => WorkOrder + Process + Factory + Operation.OpCode + Status + Value;
 
 
     partial void OnValueChanged(int oldValue, int newValue)

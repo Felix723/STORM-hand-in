@@ -6,7 +6,7 @@
              x:Class="Desktop.Controls.Sidebar"
              xmlns:vm="clr-namespace:Logic;assembly=STORM.Logic"
              xmlns:vmv="clr-namespace:Logic.ViewModels;assembly=STORM.Logic"
-             xmlns:local="clr-namespace:Desktop;assembly=Desktop"
+             xmlns:local="clr-namespace:Desktop;assembly=STORM.Prototype"
              x:DataType="vm:MainViewModel"
              >
     

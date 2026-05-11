@@ -6,7 +6,7 @@
              xmlns:vm="clr-namespace:Logic;assembly=STORM.Logic"
              x:DataType="vm:MainViewModel"
              x:Class="Desktop.Controls.Dashboard"
-             xmlns:controls="clr-namespace:Desktop.Controls;assembly=Desktop">
+             xmlns:controls="clr-namespace:Desktop.Controls;assembly=STORM.Prototype">
     <Grid Margin="25">
         <Grid.ColumnDefinitions>
             <ColumnDefinition />
