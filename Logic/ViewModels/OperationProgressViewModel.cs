@@ -7,6 +7,8 @@ namespace Logic.ViewModels;
 
 public partial class OperationProgressViewModel : ObservableObject, IOperation
 {
+    private readonly IDataService _service;
+    
     public string WorkOrder { get; set; } = string.Empty;
     public string Process { get; set; } = string.Empty;
     public string Machine { get; init; } = string.Empty;
@@ -30,7 +32,6 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
     private int _value = -1;
 
     
-    private readonly IDataService _service;
 
     // This should be set by the database
     private int? _maxProgress;

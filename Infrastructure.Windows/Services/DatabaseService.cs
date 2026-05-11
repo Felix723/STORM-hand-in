@@ -107,7 +107,7 @@ public sealed class DatabaseService : IDataService
                 if (_spf is null)
                     System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Building with ShopFloor data as null");
 
-                data.Add(VmFactoryBuilder.Build(op, _spf));
+                data.Add(VmFactoryBuilder.Build(op, _spf, this));
             }
         }
         catch (Exception ex)
@@ -172,7 +172,7 @@ public sealed class DatabaseService : IDataService
         var missing = await this.GetOperationsMissingShopFloor();
         foreach (var op in missing)
         {
-            data.Add(VmFactoryBuilder.Build(op, null));
+            data.Add(VmFactoryBuilder.Build(op, null, this));
         }
         return data;
     }
@@ -189,7 +189,7 @@ public sealed class DatabaseService : IDataService
             OrderNo = tbc.OrderNo,
             OperationNo = tbc.OperationNo,
             PlantID = tbc.PlantID,
-            OperationProgress = op.Progress,
+            OperationProgress = op.Progress.Value,
             ActualOperationStartDate = DateTime.Now,
             LastDeclarationDate = DateTime.Now,
             TotalQuantityProduced = 0.0,
@@ -211,12 +211,12 @@ public sealed class DatabaseService : IDataService
         using var ctx = CreateContext;
         var sfd = await ctx.ShopFloorData
             .Where(x => x.OrderNo == op.WorkOrder &&
-            x.OperationNo == (int)op.Operation)
+            x.OperationNo == (int)op.Operation.OpCode)
             .FirstOrDefaultAsync();
         if (sfd is null) return null;
         var dbOp = await GetOperation(op);
         if (dbOp is null) return null;
-        return VmFactoryBuilder.Build(dbOp, sfd);
+        return VmFactoryBuilder.Build(dbOp, sfd, this);
     }
 
 
@@ -229,7 +229,7 @@ public sealed class DatabaseService : IDataService
     {
         using var ctx = CreateContext;
         var data = await ctx.Operations
-            .Where(x => x.OrderNo == op.WorkOrder && x.OperationNo == (int)op.Operation)
+            .Where(x => x.OrderNo == op.WorkOrder && x.OperationNo == (int)op.Operation.OpCode)
             .FirstOrDefaultAsync();
         return data;
     }
@@ -247,13 +247,5 @@ public sealed class DatabaseService : IDataService
             System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data");
         }
         return p;
-    }
-    public async void Init()
-    {
-        //var missing = await this.GetOperationsMissingShopFloor();
-        //foreach (Operation op in missing)
-        //    await this.CreateShopFloorData(op);
-        // make a foreach for the Orders that are missing Operations
-        System.Diagnostics.Debug.WriteLine("Synced Orders, Operations and ShopFloor data");
     }
 }

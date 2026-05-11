@@ -158,5 +158,4 @@ public class MockDatabaseService : IDataService
 
     public Task DeleteShopFloorData(IOperation op) => Task.CompletedTask;
 
-    public void Init() { }
 }

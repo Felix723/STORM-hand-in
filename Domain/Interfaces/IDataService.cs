@@ -11,5 +11,4 @@ public interface IDataService
     Task UpdateShopFloorData(IOperation op);
     Task DeleteShopFloorData(IOperation op);
 
-    void Init();
 }
