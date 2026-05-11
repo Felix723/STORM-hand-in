@@ -11,9 +11,9 @@ public class MockDatabaseService : IDataService
     {
         // Pipe 1 — 19603-PID-404 Rev.02-IdmRev-01 (almost finshed
         // Carcass (PA) — all finished
-        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Setup),   99 },
+        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Setup),   100 },
         { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Running), 5000 },
-        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Teardown), 99 }, // Teardown
+        { ("19603-PID-404 Rev.02-IdmRev-01-PA-01", OperationCode.Teardown), 100 }, // Teardown
         // Inner liner (PB) — all finished
         { ("19603-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.Setup),   100 },
         { ("19603-PID-404 Rev.02-IdmRev-01-PB-01", OperationCode.Running), 5000 },
@@ -61,8 +61,8 @@ public class MockDatabaseService : IDataService
     private int GetProgress(string workOrder, OperationCode op) =>
         _progressStore.TryGetValue((workOrder, op), out var p) ? p : 0;
 
-    private static OperationProgressViewModel MakeOp(IDataService s, string workOrder, string process, string machine, OperationCode op, int progress) =>
-        new(s)
+    private OperationProgressViewModel MakeMock(string workOrder, string process, string machine, OperationCode op, int progress) =>
+        new(this)
         {
             Factory = "KAL",
             WorkOrder = workOrder,
@@ -79,32 +79,32 @@ public class MockDatabaseService : IDataService
     {
         var rows = new List<IOperation>();
 
-        void AddTriple(string wo, string process, string machine)
+        void AddSetupRunningTeardown(string wo, string process, string machine)
         {
-            rows.Add(MakeOp(this,wo, process,    machine, OperationCode.Setup,   GetProgress(wo, OperationCode.Setup)));
-            rows.Add(MakeOp(this,wo, process,  machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
-            rows.Add(MakeOp(this,wo, process, machine, OperationCode.Teardown,    GetProgress(wo, OperationCode.Teardown)));
+            rows.Add(MakeMock(wo, process,    machine, OperationCode.Setup,   GetProgress(wo, OperationCode.Setup)));
+            rows.Add(MakeMock(wo, process,  machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
+            rows.Add(MakeMock(wo, process, machine, OperationCode.Teardown,    GetProgress(wo, OperationCode.Teardown)));
         }
 
         void AddFat(string wo, string machine)
         {
-            rows.Add(MakeOp(this, wo, machine, machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
+            rows.Add(MakeMock( wo, machine, machine, OperationCode.Running, GetProgress(wo, OperationCode.Running)));
         }
 
         // Pipe 1 — 19603
-        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PA-01",    "Carcass",          "Carcass-01");
-        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PB-01",    "Inner liner",      "InnerLiner-01");
-        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PC-01",    "Pressure Armor",   "PressureArmor-01");
-        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PD-PE-01", "Tensile Armor",    "TensileArmor-01");
-        AddTriple("19603-PID-404 Rev.02-IdmRev-01-PF-01",    "1st Outer Sheath", "OuterSheath-01");
+        AddSetupRunningTeardown("19603-PID-404 Rev.02-IdmRev-01-PA-01",    "Carcass",          "Carcass-01");
+        AddSetupRunningTeardown("19603-PID-404 Rev.02-IdmRev-01-PB-01",    "Inner liner",      "InnerLiner-01");
+        AddSetupRunningTeardown("19603-PID-404 Rev.02-IdmRev-01-PC-01",    "Pressure Armor",   "PressureArmor-01");
+        AddSetupRunningTeardown("19603-PID-404 Rev.02-IdmRev-01-PD-PE-01", "Tensile Armor",    "TensileArmor-01");
+        AddSetupRunningTeardown("19603-PID-404 Rev.02-IdmRev-01-PF-01",    "1st Outer Sheath", "OuterSheath-01");
         AddFat   ("19603-PID-404 Rev.02-IdmRev-01-PY-01",    "Mounting/FAT");
 
         // Pipe 2 — 19604
-        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PA-01",    "Carcass",          "Carcass-01");
-        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PB-01",    "Inner liner",      "InnerLiner-01");
-        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PC-01",    "Pressure Armor",   "PressureArmor-01");
-        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PD-PE-01", "Tensile Armor",    "TensileArmor-01");
-        AddTriple("19604-PID-404 Rev.02-IdmRev-01-PF-01",    "1st Outer Sheath", "OuterSheath-01");
+        AddSetupRunningTeardown("19604-PID-404 Rev.02-IdmRev-01-PA-01",    "Carcass",          "[1234]Carcass-01");
+        AddSetupRunningTeardown("19604-PID-404 Rev.02-IdmRev-01-PB-01",    "Inner liner",      "InnerLiner-01");
+        AddSetupRunningTeardown("19604-PID-404 Rev.02-IdmRev-01-PC-01",    "Pressure Armor",   "PressureArmor-01");
+        AddSetupRunningTeardown("19604-PID-404 Rev.02-IdmRev-01-PD-PE-01", "Tensile Armor",    "TensileArmor-01");
+        AddSetupRunningTeardown("19604-PID-404 Rev.02-IdmRev-01-PF-01",    "1st Outer Sheath", "OuterSheath-01");
         AddFat   ("19604-PID-404 Rev.02-IdmRev-01-PY-01",    "Mounting/FAT");
 
         return Task.FromResult(rows);
