@@ -14,7 +14,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Windows", "Windows\Windows.
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Client", "Client", "{512CE39E-06FC-48BC-807E-51F9DA75BFAF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csproj", "{DF62B204-04F6-4853-B441-B9AAA51C93E3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "STORM.Domain", "STORM.Domain\STORM.Domain.csproj", "{DF62B204-04F6-4853-B441-B9AAA51C93E3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure.Windows", "Infrastructure.Windows\Infrastructure.Windows.csproj", "{DCF29437-D155-499C-AED4-CEA44AEA02EF}"
 EndProject

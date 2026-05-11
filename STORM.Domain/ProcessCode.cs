@@ -2,7 +2,7 @@
 
 //<summary>
 // Determines order of processes recieved as string,
-// Then the order is determined by EnumNameComparere in the Domain solution.
+// Then the order is determined by EnumNameComparere in the STORM.Domain solution.
 //<summary>
 public enum ProcessCode : int 
 {

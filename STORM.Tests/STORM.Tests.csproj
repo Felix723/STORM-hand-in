@@ -26,7 +26,7 @@
   <ItemGroup>
     <ProjectReference Include="..\STORM.Logic\STORM.Logic.csproj" />
     <ProjectReference Include="..\STORM.Infrastructure.Mock\STORM.Infrastructure.Mock.csproj" />
-    <ProjectReference Include="..\Domain\Domain.csproj" />
+    <ProjectReference Include="..\STORM.Domain\STORM.Domain.csproj" />
   </ItemGroup>
 
 </Project>

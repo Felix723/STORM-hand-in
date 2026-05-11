@@ -9,7 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Domain\Domain.csproj" />
+      <ProjectReference Include="..\STORM.Domain\STORM.Domain.csproj" />
       <ProjectReference Include="..\STORM.Logic\STORM.Logic.csproj" />
     </ItemGroup>
 
