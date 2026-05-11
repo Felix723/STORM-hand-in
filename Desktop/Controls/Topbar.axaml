@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="100"
              x:Class="Desktop.Controls.Topbar"
-             xmlns:vm="clr-namespace:Logic;assembly=Logic"
+             xmlns:vm="clr-namespace:Logic;assembly=STORM.Logic"
              xmlns:local="clr-namespace:Desktop;assembly=Desktop"
              x:DataType="vm:MainViewModel">
 

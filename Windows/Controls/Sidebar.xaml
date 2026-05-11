@@ -3,8 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:vmv="clr-namespace:Logic.ViewModels;assembly=Logic"
-             xmlns:vm="clr-namespace:Logic;assembly=Logic"
+             xmlns:vmv="clr-namespace:Logic.ViewModels;assembly=STORM.Logic"
+             xmlns:vm="clr-namespace:Logic;assembly=STORM.Logic"
              d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="250">

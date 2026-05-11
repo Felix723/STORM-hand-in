@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         xmlns:controls="clr-namespace:Windows.Controls"
-        xmlns:vm="clr-namespace:Logic;assembly=Logic"
+        xmlns:vm="clr-namespace:Logic;assembly=STORM.Logic"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="MainWindow" Height="1200" Width="800"
         >

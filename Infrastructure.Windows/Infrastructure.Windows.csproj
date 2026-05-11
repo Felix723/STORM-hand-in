@@ -9,7 +9,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Domain\Domain.csproj" />
-		<ProjectReference Include="..\Logic\Logic.csproj" />
+		<ProjectReference Include="..\STORM.Logic\STORM.Logic.csproj" />
 	    <PackageReference Include="Opcenter.Database" Version="1.0.0-beta02" />
     </ItemGroup>
 
