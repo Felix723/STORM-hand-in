@@ -94,15 +94,8 @@
                 </TreeDataTemplate>
             </TreeView.DataTemplates>
         </TreeView>
-        
-        <Button 
-            Grid.Row="3"
-            VerticalAlignment="Bottom"
-            Content="Toggle appearance"
-            Margin="10"
-        />
         <Border
-            Grid.RowSpan="4"
+            Grid.Row="0" Grid.RowSpan="4"
             BorderThickness="0 0 0.5 0"
             BorderBrush="{StaticResource BorderBrush}"
         />

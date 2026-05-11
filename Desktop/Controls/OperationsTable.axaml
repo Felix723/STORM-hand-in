@@ -18,17 +18,19 @@
               AutoGenerateColumns="False"
               FrozenColumnCount="1"
               Background="#F3F1F0"
+              Foreground="{StaticResource ForegroundBrush}"
               BorderThickness="0.5"
               Margin="25,30,20,20"
+              CanUserResizeColumns="True"
               HorizontalAlignment="Left"
               VerticalAlignment="Top">
 
         <DataGrid.Columns>
-            <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110" />
-            <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="120"/>
+            <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="SizeToCells"/>
+            <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="SizeToCells"/>
             <DataGridTextColumn Header="Operation" Binding="{Binding Operation.OpCode}" Width="150" IsReadOnly="True" CanUserSort="False" />
             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" IsReadOnly="True" CanUserSort="False"/>
-            <DataGridTextColumn Header="Progress" Binding="{Binding Value}" Width="100" CanUserSort="False"/>
+            <DataGridTextColumn Header="Progress" Binding="{Binding Value}" Width="100" CanUserSort="False" Foreground="Black" />
             <DataGridTextColumn Header="Measure" Binding="{Binding Measure}" Width="*" CanUserSort="False"/>
         </DataGrid.Columns>
     </DataGrid>

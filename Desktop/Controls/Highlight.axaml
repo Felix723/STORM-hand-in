@@ -23,12 +23,12 @@
                                      Minimum="0"
                                      Maximum="{Binding MaxProgress}"
                                      Value="{Binding Value}"
+                                     
                                      ShowProgressText="False"/>
                         <TextBlock Text = "{Binding MaxProgressLabel}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
-                                   FontSize="11"
-                                   FontFamily="Cascadia Code, Consolas, Courier New, monospace"/>
+                                   FontSize="11" />
                     </Grid>
                 </DockPanel>
             </DataTemplate>
