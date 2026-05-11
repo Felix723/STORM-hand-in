@@ -18,7 +18,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure.Windows", "Infrastructure.Windows\Infrastructure.Windows.csproj", "{DCF29437-D155-499C-AED4-CEA44AEA02EF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure.Mock", "Infrastructure.Mock\Infrastructure.Mock.csproj", "{BEE5F282-411B-4D87-A8EE-A96C85869696}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "STORM.Infrastructure.Mock", "STORM.Infrastructure.Mock\STORM.Infrastructure.Mock.csproj", "{BEE5F282-411B-4D87-A8EE-A96C85869696}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "STORM.Logic", "STORM.Logic\STORM.Logic.csproj", "{28E077A5-9270-45C9-AB15-C7F0FBBCD009}"
 EndProject
