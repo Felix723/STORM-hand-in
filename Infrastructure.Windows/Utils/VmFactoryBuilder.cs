@@ -8,11 +8,12 @@ public static class VmFactoryBuilder
 {
     
     /// <summary>
-    /// Factory method for the... if ShopFloorData is missing then 
+    /// Factory method for the... if ShopFloorData is missing then
     /// </summary>
     /// <param name="op"></param>
     /// <param name="sf"></param>
     /// <returns></returns>
+    /// TODO: Update to fit the new OperationProgressViewModel
     public static OperationProgressViewModel Build(Operation op, ShopFloorData? sf)
     {
         var process = op.OperationName.Split(op.OperationDescription).First().Trim();

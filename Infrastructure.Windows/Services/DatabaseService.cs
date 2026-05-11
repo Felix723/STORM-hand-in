@@ -32,11 +32,20 @@ public sealed class DatabaseService : IDataService
     {
         using var ctx = CreateContext;
 
-        var ops = await ctx.Operations
-            .Where(x => x.OrderNo.Contains(relevant) && x.PlantID.Contains(relevantPlantId))
-            .ToListAsync();
-        
-        SortedSet<string> factories = new() { "KAL", "ACU", "THI" };
+        List<IOperation> ops = []; 
+        try
+        {
+            ops = await ctx.Operations
+                .Where(x => x.OrderNo.Contains(relevant) && x.PlantID.Contains(relevantPlantId))
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"An error occurred while fetching sidebar data: {ex.Message}");
+            throw;
+        }
+
+        SortedSet<string> factories = new() { "KAL", "ACU", "GLR" };
         SortedSet<string> status = new (new EnumNameComparer<StatusCode>()) { "Pending", "Started", "Finished" };
 
         // Raw process names from DB, sorted by ProcessCode enum order where known, else alphabetically
@@ -77,29 +86,36 @@ public sealed class DatabaseService : IDataService
     public async Task<List<IOperation>> GetOperationsTableData()
     {
         using var ctx = CreateContext;
-        var data = new List<IOperation>();
-        
-        var ops =  await ctx.Operations
-            .Where(x => x.OrderNo.Contains(relevant) && x.PlantID.Contains(relevantPlantId))
-            .ToListAsync();
+        List<IOperation> data = [];
 
-        var orderNums = ops.Select(x => x.OrderNo).ToList();
-        var shopFloorRows = await ctx.ShopFloorData
-            .Where(x => orderNums.Contains(x.OrderNo))
-            .ToListAsync();
-        
-        foreach (Operation op in ops)
+        try
         {
-            var _spf = shopFloorRows.FirstOrDefault(x =>
-                 x.OrderNo == op.OrderNo &&
-                 x.OperationNo == op.OperationNo);
+            var ops = await ctx.Operations
+                .Where(x => x.OrderNo.Contains(relevant) && x.PlantID.Contains(relevantPlantId))
+                .ToListAsync();
 
-            if (_spf is null)
-                System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Run Init again");
+            var orderNums = ops.Select(x => x.OrderNo).ToList();
+            var shopFloorRows = await ctx.ShopFloorData
+                .Where(x => orderNums.Contains(x.OrderNo))
+                .ToListAsync();
+            foreach (Operation op in ops)
+            {
+                var _spf = shopFloorRows.FirstOrDefault(x =>
+                     x.OrderNo == op.OrderNo &&
+                     x.OperationNo == op.OperationNo);
 
-            data.Add(VmFactoryBuilder.Build(op, _spf));
+                if (_spf is null)
+                    System.Diagnostics.Debug.WriteLine("There is no corresponding ShopFloor data. Building with ShopFloor data as null");
+
+                data.Add(VmFactoryBuilder.Build(op, _spf));
+            }
         }
-
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"An error occurred while fetching sidebar data: {ex.Message}");
+            throw;
+        }
+        
         return data;
     }
 
@@ -108,7 +124,7 @@ public sealed class DatabaseService : IDataService
         using var ctx = CreateContext;
         var sfd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
             x.OrderNo == op.WorkOrder &&
-            x.OperationNo == (int)op.Operation);
+            x.OperationNo == (int)op.Operation.OpCode);
         if (sfd is null)
         {
             await CreateShopFloorData(op);
@@ -125,7 +141,7 @@ public sealed class DatabaseService : IDataService
 
         var tbd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
             x.OrderNo == op.WorkOrder &&
-            x.OperationNo == (int)op.Operation);
+            x.OperationNo == (int)op.Operation.OpCode);
         if(tbd is null) return;
         ctx.Remove(tbd);
         await ctx.SaveChangesAsync();

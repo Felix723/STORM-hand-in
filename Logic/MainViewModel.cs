@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Domain;
@@ -17,12 +18,9 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(showTeardownTodos))]
     [NotifyPropertyChangedFor(nameof(showSetupTodos))]
     private string _searchText = "";
-
-    private List<IOperation> _allOperations = [];
-
-    public ObservableCollection<FilterTreeItemViewModel> FilterOptions { get; } = [];
     
-    public ObservableCollection<OperationProgressViewModel> FilteredOperations { get; } = [];
+    [ObservableProperty]
+    public bool _errorState = false;
     
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHomeView))]
@@ -33,6 +31,13 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(showTeardownTodos))]
     [NotifyPropertyChangedFor(nameof(showSetupTodos))]
     public ActiveView _activeView = ActiveView.Home;
+
+    private List<IOperation> _allOperations = [];
+
+    public ObservableCollection<FilterTreeItemViewModel> FilterOptions { get; } = [];
+    
+    public ObservableCollection<OperationProgressViewModel> FilteredOperations { get; } = [];
+    
 
     public bool IsHomeView => ActiveView == ActiveView.Home;
     public bool IsDashboardView => ActiveView == ActiveView.Dashboard;
@@ -63,22 +68,29 @@ public partial class MainViewModel : ObservableObject
     {
         _allOperations.Clear();
         FilteredOperations.Clear();
-
+        FilterOptions.Clear();
         var operations = await _service.GetOperationsTableData();
+        var sidebarItems = await _service.GetSidebarData();
+        
+        await RunGracefully(async () =>
+        {
+            operations = await _service.GetOperationsTableData();
+            sidebarItems = await _service.GetSidebarData();
+        });
+
+
         _allOperations = operations;
         foreach (var op in operations)
-        {
+        { 
             var vm = (OperationProgressViewModel)op;
-           FilteredOperations.Add(vm);
+            FilteredOperations.Add(vm);
         }
 
-        FilterOptions.Clear();
-        var sidebarItems = await _service.GetSidebarData();
+        // Populate the FilterOpetions
+        // When a FilterOption is selected, run the filtered list re-applies
         foreach (var item in sidebarItems)
         {
             var node = (FilterTreeItemViewModel) item;
-            System.Diagnostics.Debug.WriteLine($"Adding {node.Title}");
-            // foreach (var child in node.Children) System.Diagnostics.Debug.WriteLine($"Adding {child.Title}");
             RegisterPropertyChanged(node);
             FilterOptions.Add(node);
         }
@@ -86,10 +98,7 @@ public partial class MainViewModel : ObservableObject
 
     private void RegisterPropertyChanged(FilterTreeItemViewModel item)
     {
-        item.PropertyChanged += (_, _) =>
-        {
-            ApplyFilter();
-        };
+        item.PropertyChanged += (_, _) => ApplyFilter();
         foreach (var child in item.Children)
             RegisterPropertyChanged((FilterTreeItemViewModel)child);
     }
@@ -118,6 +127,20 @@ public partial class MainViewModel : ObservableObject
         FilteredOperations.Clear();
         foreach (var op in filtered)
             FilteredOperations.Add((OperationProgressViewModel)op);
+    }
+    
+    private async Task RunGracefully(Func<Task> deleg, [CallerMemberName] String methodName = "")
+    {
+        try
+        {
+            System.Diagnostics.Debug.WriteLine($"Running ${methodName}");
+            await deleg();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error in {methodName}: {ex.Message}");
+            ErrorState = true;
+        }
     }
     
     [RelayCommand]
