@@ -1,6 +1,5 @@
 using Domain;
 using Domain.Interfaces;
-using Logic.ViewModels;
 using Infrastructure.Windows.Utils;
 using Microsoft.EntityFrameworkCore;
 using Opcenter.Database;
@@ -8,13 +7,27 @@ using Opcenter.Database.Models;
 
 namespace Infrastructure.Windows.Services;
 
+/// <summary>
+/// A data access wrapper around the Opcenter MasterDb
+/// Can only live as a singleton, and is used by a number of ViewModels[VM]
+/// Converts raw Models to the desired VM following the @STORM.Domain/Interfaces
+/// There are a few private methods that return data of type Opcenter.Database.Models
+/// which are then used by the outer facing, public methods.
+/// </summary>
 public sealed class DatabaseService : IDataService
 {
+    /// <value>
+    /// Connection to a test database, also used by other developers
+    /// and therefor is limited to the relevant entries based on the 'relevant*' attributes below
+    /// </value>>
     private static DbHelper DbHelper = new DbHelper("Server=VW018200;Database=OpcenterMasterDb;Trusted_Connection=True;TrustServerCertificate=True;");
     private static DatabaseService instance = new DatabaseService();
+    private readonly string relevant = "19603-PID-404";
+    private readonly string relevantPlantId = "KAL";
     
-    public readonly string relevant = "19603-PID-404";
-    public readonly string relevantPlantId = "KAL";
+    /// <returns>
+    /// A new database scoped to a single database interaction
+    /// </returns>>
     private MasterDbContext CreateContext => DbHelper.CreateDefaultMasterDbContext();
 
 
@@ -27,7 +40,15 @@ public sealed class DatabaseService : IDataService
             return instance;
         }
     }
-
+    
+    /// <summary>
+    /// Fetches all process names, derives the operations related to that process,
+    /// hard-codes factories and statuses.
+    /// TODO: fetch factory names and process names from the 'ActualResource column'
+    /// </summary>
+    /// <returns>A parent/child structure of ITreeItem compatible ViewModels,
+    /// sorted based on Enum president in @STORM.Domain/EnumNameComparer.cs.
+    /// </returns>
     public async Task<List<ITreeItem>> GetSidebarData()
     {
         using var ctx = CreateContext;
@@ -62,27 +83,22 @@ public sealed class DatabaseService : IDataService
             .Select(n => Enum.IsDefined(typeof(OperationCode), n) ? ((OperationCode)n).ToString() : n.ToString())
             .ToList();
 
-        static FilterTreeItemViewModel MakeGroup(string title, IEnumerable<string> values) =>
-            new()
-            {
-                Title = title,
-                Children = values
-                    .Select(v => (ITreeItem)new FilterTreeItemViewModel { Title = v })
-                    .ToList()
-            };
-
         return
         [
-            MakeGroup("Factories", factories),
-            MakeGroup("Processes", processes),
-            MakeGroup("Operations", operations),
-            MakeGroup("Status", status)
+            VmFactoryBuilder.Build("Factories", factories),
+            VmFactoryBuilder.Build("Processes", processes),
+            VmFactoryBuilder.Build("Operations", operations),
+            VmFactoryBuilder.Build("Status", status)
         ];
     }
 
 
 
-
+    /// <summary>
+    /// Uses the Operations table and the ShopFloorData table to build ViewModels
+    /// for the @Infrastructure.Windows and STORM.Prototype data grids
+    /// </summary>
+    /// <returns>A data grid structure of IOperation compatible ViewModels</returns>
     public async Task<List<IOperation>> GetOperationsTableData()
     {
         using var ctx = CreateContext;
@@ -112,68 +128,10 @@ public sealed class DatabaseService : IDataService
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Debug.WriteLine($"An error occurred while fetching sidebar data: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"An error occurred while fetching operations table data: {ex.Message}");
             throw;
         }
         
-        return data;
-    }
-
-    public async Task UpdateShopFloorData(IOperation op)
-    {
-        using var ctx = CreateContext;
-        var sfd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
-            x.OrderNo == op.WorkOrder &&
-            x.OperationNo == (int)op.Operation.OpCode);
-        if (sfd is null)
-        {
-            await CreateShopFloorData(op);
-            return;
-        }
-        sfd.OperationProgress = op.Progress;
-        sfd.LastDeclarationDate = DateTime.Now;
-        await ctx.SaveChangesAsync();
-    }
-
-    public async Task DeleteShopFloorData(IOperation op)
-    {
-        using var ctx = CreateContext;
-
-        var tbd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
-            x.OrderNo == op.WorkOrder &&
-            x.OperationNo == (int)op.Operation.OpCode);
-        if(tbd is null) return;
-        ctx.Remove(tbd);
-        await ctx.SaveChangesAsync();
-    }
-
-    private async Task<List<Operation>> GetOperationsMissingShopFloor()
-    {
-        using var ctx = CreateContext;
-        var data = new List<Operation>();
-        var ops = await ctx.Operations.Where(x => x.OrderNo.Contains(relevant)).ToListAsync();
-
-        foreach (Operation op in ops)
-        {
-            var exists = await ctx.ShopFloorData.AnyAsync(x =>
-                x.OrderNo == op.OrderNo &&
-                x.OperationNo == op.OperationNo &&
-                x.PlantID == op.PlantID);
-
-            if (!exists)
-                data.Add(op);
-        }
-        return data;
-    }
-
-    public async Task<List<IOperation>> GetOperationsMissingShopFloorData()
-    {
-        List<IOperation> data = new();
-        var missing = await this.GetOperationsMissingShopFloor();
-        foreach (var op in missing)
-        {
-            data.Add(VmFactoryBuilder.Build(op, null, this));
-        }
         return data;
     }
 
@@ -201,11 +159,51 @@ public sealed class DatabaseService : IDataService
         await ctx.ShopFloorData.AddAsync(sfd);
         await ctx.SaveChangesAsync();
     }
+    
     /// <summary>
-    ///  Gives a single row of ShopFloorData for a given operation
+    /// Finds the progress previous progress and updates it to that of the param "op".
+    /// If null creates the ShopFloorData(ShopFloorData is usually not created alongside an Operation or an Order,
+    /// creates that link on the first call of this method).
+    /// NOTE: could be re-named to UpsertShopFloorData to reflect the duality of what it does.
     /// </summary>
-    /// <param name="op"></param>
-    /// <returns></returns>
+    /// <param name="op">An IOperation that must contain the primary keys to find its corresponding ShopFloorData</param>
+    public async Task UpdateShopFloorData(IOperation op)
+    {
+        using var ctx = CreateContext;
+        var sfd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
+            x.OrderNo == op.WorkOrder &&
+            x.OperationNo == (int)op.Operation.OpCode);
+        if (sfd is null)
+        {
+            await CreateShopFloorData(op);
+            return;
+        }
+        sfd.OperationProgress = op.Progress;
+        sfd.LastDeclarationDate = DateTime.Now;
+        await ctx.SaveChangesAsync();
+    }
+    
+    /// <summary>
+    /// Deletes a ShopFloorData column entry if found from the param "op".
+    /// </summary>
+    /// <param name="op">An IOperation that must contain the primary keys to find its corresponding ShopFloorData.</param>
+    public async Task DeleteShopFloorData(IOperation op)
+    {
+        using var ctx = CreateContext;
+
+        var tbd = await ctx.ShopFloorData.FirstOrDefaultAsync(x =>
+            x.OrderNo == op.WorkOrder &&
+            x.OperationNo == (int)op.Operation.OpCode);
+        if(tbd is null) return;
+        ctx.Remove(tbd);
+        await ctx.SaveChangesAsync();
+    }
+
+    /// <summary>
+    ///  
+    /// </summary>
+    /// <param name="op">An IOpe</param>
+    /// <returns>An IOperation compatible ViewModel</returns>
     public async Task<IOperation?> GetShopFloorData(IOperation op)
     {
         using var ctx = CreateContext;

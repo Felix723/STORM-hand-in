@@ -7,12 +7,12 @@ namespace Infrastructure.Windows.Utils;
 
 public static class VmFactoryBuilder
 {
-    
     /// <summary>
     /// Factory method for the... if ShopFloorData is missing then
     /// </summary>
     /// <param name="op"></param>
     /// <param name="sf"></param>
+    /// <param name="service"></param>
     /// <returns></returns>
     public static OperationProgressViewModel Build(Operation op, ShopFloorData? sf, IDataService service)
     {
@@ -28,6 +28,18 @@ public static class VmFactoryBuilder
             Measure = op == OperationCode.Running
                       && FactoryConfiguration.MeasureByFactory.TryGetValue("KAL", out var m)
                 ? m : Measure.Percent,
+        };
+    }
+
+    public static FilterTreeItemViewModel Build(string title, IEnumerable<string> values)
+    {
+        return new FilterTreeItemViewModel()
+        {
+
+            Title = title,
+            Children = values
+                .Select(v => (ITreeItem)new FilterTreeItemViewModel { Title = v })
+                .ToList()
         };
     }
 }
