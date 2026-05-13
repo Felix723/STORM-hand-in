@@ -8,6 +8,7 @@ using Logic.ViewModels;
 
 namespace Logic;
 
+/// <summary>Orchestration view model for the STORM application.</summary>
 public partial class MainViewModel : ObservableObject
 {
 
@@ -32,25 +33,24 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(showSetupTodos))]
     public ActiveView _activeView = ActiveView.Home;
 
+    // Unfiltered master list. Servees as the baseline for filtering
     private List<IOperation> _allOperations = [];
 
     public ObservableCollection<FilterFilterOptionViewModel> FilterOptions { get; } = [];
     
+    // Rebuilt by ApplyFilter(); 
     public ObservableCollection<OperationProgressViewModel> FilteredOperations { get; } = [];
     
-
     public bool IsHomeView => ActiveView == ActiveView.Home;
     public bool IsDashboardView => ActiveView == ActiveView.Dashboard;
 
+    // Dashboard projections — always derived from the first work-order group in FilteredOperations.
     public OperationProgressViewModel? FirstWorkOrder => FilteredOperations.FirstOrDefault();
     public IEnumerable<IOperation>? FirstThreeItems => 
         _allOperations
             .Where(x => x.WorkOrder == FirstWorkOrder?.WorkOrder)
             .Take(3) ?? null;
     public OperationProgressViewModel? LastWorkOrder => (OperationProgressViewModel)FirstThreeItems.LastOrDefault();
-    // if firstthree.first().Status !=StaVtusCodeFinisehd 
-    //      bool show Setup = true ? false
-    //if  firstthreee.[2].Status !=StatusCodeFinsished
     public bool showSetupTodos => FirstThreeItems != null && FirstThreeItems.First().Status != StatusCode.Finished;
     public bool showTeardownTodos => FirstThreeItems != null && FirstThreeItems.Last().Status != StatusCode.Finished;
     
@@ -59,18 +59,17 @@ public partial class MainViewModel : ObservableObject
     public MainViewModel(IDataService service)
     {
         _service = service;
-        LoadDataAsync();
+        LoadDataAsync(); //TODO: consider how data is loaded throughout the app's life time. Currently only loads once during boot up.
     }
 
-    //public MainViewModel() : this(new MockDatabaseService()) { }
 
     private async void LoadDataAsync()
     {
         _allOperations.Clear();
         FilteredOperations.Clear();
         FilterOptions.Clear();
-        var operations = await _service.GetOperationsTableData();
-        var sidebarItems = await _service.GetSidebarData();
+        List<IOperation> operations = [];
+        List<IFilterOption> sidebarItems = [];
         
         await RunGracefully(async () =>
         {
@@ -86,8 +85,7 @@ public partial class MainViewModel : ObservableObject
             FilteredOperations.Add(vm);
         }
 
-        // Populate the FilterOpetions
-        // When a FilterOption is selected, run the filtered list re-applies
+        // Subscribe to the full sidebar tree so any Selected change triggers ApplyFilter.
         foreach (var item in sidebarItems)
         {
             var node = (FilterFilterOptionViewModel) item;
@@ -96,6 +94,7 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    // Recursively subscribes to PropertyChanged on every node in the sidebar tree. 
     private void RegisterPropertyChanged(FilterFilterOptionViewModel item)
     {
         item.PropertyChanged += (_, _) => ApplyFilter();
@@ -107,8 +106,8 @@ public partial class MainViewModel : ObservableObject
 
     private void ApplyFilter()
     {
-        // Group selected children by their parent.
-        // Within a group: OR (additive). Between groups: AND (eliminatory).
+        // Build one group per parent that has at least one child selected.
+        // op must satisfy at least one child in every group (AND across groups, OR within).
         var selectedByParent = FilterOptions
             .Select(parent => parent.Children.Where(c => c.Selected?? false).ToList())
             .Where(group => group.Count > 0)

@@ -1,9 +1,8 @@
 ﻿namespace Domain;
-
-//<summary>
-// Determines order of processes recieved as string,
-// Then the order is determined by EnumNameComparere in the STORM.Domain solution.
-//<summary>
+/// <summary>
+/// Determines order of processes recieved as string,
+/// Then the order is determined by EnumNameComparere in the <see cref='./EnumNameComparer.cs'/>
+/// </summary>
 public enum ProcessCode : int 
 {
     None= 0,

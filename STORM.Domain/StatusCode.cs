@@ -1,5 +1,8 @@
 ﻿namespace Domain;
 
+/// <summary>
+/// Natural order of occurrence; Pending first, Started second, Finished last.
+/// </summary>
 public enum StatusCode : int
 {
     Pending = 10,

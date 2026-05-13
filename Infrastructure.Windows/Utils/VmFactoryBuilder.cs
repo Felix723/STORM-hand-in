@@ -9,7 +9,7 @@ public static class VmFactoryBuilder
 {
     /// <summary>
     /// Factory method for the OperationsProgressViewModel.
-    /// Given the Models from Opcenter.Database convert that to the ViewModel with these considerations:
+    /// Given the Models from Opcenter.Database convert it to the ViewModel with these considerations:
     /// 1. OrderNo is displayed as WorkOrder
     /// 2. Process is taken from the OperationDescription, which not all Factories might follow TODO: change to ActualResource table
     /// 3. Machine is stored but not used on the view
