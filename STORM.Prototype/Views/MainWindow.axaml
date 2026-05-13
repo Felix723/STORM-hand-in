@@ -40,7 +40,6 @@
         <controls:OperationsTable
             Grid.Row="1"
             Grid.Column="1"
-            DataContext="{Binding}"
             IsVisible="{Binding IsHomeView}">
         </controls:OperationsTable>
         <controls:Dashboard

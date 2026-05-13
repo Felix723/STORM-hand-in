@@ -7,11 +7,11 @@ using Domain.Interfaces;
 
 namespace Logic.ViewModels;
 
-public partial class FilterTreeItemViewModel : ObservableObject, ITreeItem
+public partial class FilterFilterOptionViewModel : ObservableObject, IFilterOption
 {
     public string Title { get; set; }
     
-    [ObservableProperty] public List<ITreeItem> _children = [];
+    [ObservableProperty] public List<IFilterOption> _children = [];
 
     [ObservableProperty] private bool? _selected = false;
     
@@ -28,7 +28,7 @@ public partial class FilterTreeItemViewModel : ObservableObject, ITreeItem
         }
     }
 
-    private static void SetChildrenSelected(IEnumerable<ITreeItem> children, bool? value)
+    private static void SetChildrenSelected(IEnumerable<IFilterOption> children, bool? value)
     {
         foreach (var child in children)
         {
@@ -38,7 +38,7 @@ public partial class FilterTreeItemViewModel : ObservableObject, ITreeItem
         }
     }
 
-    partial void OnChildrenChanged(List<ITreeItem> value) // again used only for initilization as the reference to _children never changes
+    partial void OnChildrenChanged(List<IFilterOption> value) // again used only for initilization as the reference to _children never changes
     {
         foreach (var child in value)
         {
@@ -46,7 +46,7 @@ public partial class FilterTreeItemViewModel : ObservableObject, ITreeItem
             {
                 observableChild.PropertyChanged += (s, e) =>
                 {
-                    if (e.PropertyName == nameof(ITreeItem.Selected))
+                    if (e.PropertyName == nameof(IFilterOption.Selected))
                     {
                         UpdateStateFromChildren();
                     }

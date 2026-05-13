@@ -49,7 +49,7 @@ public sealed class DatabaseService : IDataService
     /// <returns>A parent/child structure of ITreeItem compatible ViewModels,
     /// sorted based on Enum president in @STORM.Domain/EnumNameComparer.cs.
     /// </returns>
-    public async Task<List<ITreeItem>> GetSidebarData()
+    public async Task<List<IFilterOption>> GetSidebarData()
     {
         using var ctx = CreateContext;
 
@@ -98,7 +98,8 @@ public sealed class DatabaseService : IDataService
     /// Uses the Operations table and the ShopFloorData table to build ViewModels
     /// for the @Infrastructure.Windows and STORM.Prototype data grids
     /// </summary>
-    /// <returns>A data grid structure of IOperation compatible ViewModels</returns>
+    /// <returns>Returns STORM related active work orders, expecting 3 Operations (Setup/Running/Teardown) for each work order.
+    /// </returns>
     public async Task<List<IOperation>> GetOperationsTableData()
     {
         using var ctx = CreateContext;

@@ -34,7 +34,7 @@ public partial class MainViewModel : ObservableObject
 
     private List<IOperation> _allOperations = [];
 
-    public ObservableCollection<FilterTreeItemViewModel> FilterOptions { get; } = [];
+    public ObservableCollection<FilterFilterOptionViewModel> FilterOptions { get; } = [];
     
     public ObservableCollection<OperationProgressViewModel> FilteredOperations { get; } = [];
     
@@ -90,17 +90,17 @@ public partial class MainViewModel : ObservableObject
         // When a FilterOption is selected, run the filtered list re-applies
         foreach (var item in sidebarItems)
         {
-            var node = (FilterTreeItemViewModel) item;
+            var node = (FilterFilterOptionViewModel) item;
             RegisterPropertyChanged(node);
             FilterOptions.Add(node);
         }
     }
 
-    private void RegisterPropertyChanged(FilterTreeItemViewModel item)
+    private void RegisterPropertyChanged(FilterFilterOptionViewModel item)
     {
         item.PropertyChanged += (_, _) => ApplyFilter();
         foreach (var child in item.Children)
-            RegisterPropertyChanged((FilterTreeItemViewModel)child);
+            RegisterPropertyChanged((FilterFilterOptionViewModel)child);
     }
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();

@@ -110,14 +110,14 @@ public class MockDatabaseService : IDataService
         return Task.FromResult(rows);
     }
 
-    public Task<List<ITreeItem>> GetSidebarData()
+    public Task<List<IFilterOption>> GetSidebarData()
     {
-        static FilterTreeItemViewModel MakeGroup(string title, IEnumerable<string> values) =>
+        static FilterFilterOptionViewModel MakeGroup(string title, IEnumerable<string> values) =>
             new()
             {
                 Title = title,
                 Children = values
-                    .Select(v => (ITreeItem)new FilterTreeItemViewModel { Title = v })
+                    .Select(v => (IFilterOption)new FilterFilterOptionViewModel { Title = v })
                     .ToList()
             };
 
@@ -131,7 +131,7 @@ public class MockDatabaseService : IDataService
             Enum.IsDefined(typeof(OperationCode), n) ? ((OperationCode)n).ToString() : n.ToString()).ToList();
 
 
-        List<ITreeItem> tree =
+        List<IFilterOption> tree =
         [
             MakeGroup("Factories",  ["KAL", "ACU", "GLR"]),
             MakeGroup("Processes",  sorted),

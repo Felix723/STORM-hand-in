@@ -45,7 +45,7 @@ public class MainViewModelTests
     }
 
     private static IEnumerable<Domain.Implementations.FilterTreeItem> Flatten(
-        Domain.Interfaces.ITreeItem node)
+        Domain.Interfaces.IFilterOption node)
     {
         if (node is Domain.Implementations.FilterTreeItem f)
         {

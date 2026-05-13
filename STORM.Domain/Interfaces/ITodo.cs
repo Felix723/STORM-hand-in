@@ -1,8 +1,11 @@
 namespace Domain.Interfaces;
 
+/// <summary>
+/// Represents a single sub-task of setting up or tearing down a process.
+/// Guarentees that you can read the contents of the sub-task and wether is marked as done
+/// </summary>
 public interface ITodo
 {
-    //string and bool + the way IOperation does it
-    public string Todo { get;  }
-    public bool Marked { get;  }
+    public string Todo { get; }
+    public bool Marked { get; }
 }

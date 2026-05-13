@@ -75,7 +75,7 @@
             >
             <TreeView.DataTemplates>
                 <TreeDataTemplate 
-                    x:DataType="vmv:FilterTreeItemViewModel"
+                    x:DataType="vmv:FilterFilterOptionViewModel"
                     ItemsSource="{Binding Children}"
                     >
                     <CheckBox
