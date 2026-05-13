@@ -7,22 +7,15 @@ namespace Infrastructure.Windows.Utils;
 
 public static class VmFactoryBuilder
 {
-    /// <summary>
-    /// Factory method for the OperationsProgressViewModel.
-    /// Given the Models from Opcenter.Database convert it to the ViewModel with these considerations:
-    /// 1. OrderNo is displayed as WorkOrder
-    /// 2. Process is taken from the OperationDescription, which not all Factories might follow TODO: change to ActualResource table
-    /// 3. Machine is stored but not used on the view
-    /// 4. Operation is recieved as a code 10, 20, 30 etc.
-    ///     and if the code is Defined in @STORM.Domain/OperationCode.cs sort based on that and use the EnumName else display the code
-    /// 5. Value and Measure go hand in hand, together they form the outward facing OperationMeasureProgress.
-    ///     If ShopFloorData is null, init the ViewModel progress to 0 and populate ShopFloorData on first update
-    ///     Measure is by default Percent(%) used for Setup and Teardown operations, special cases can be set here in the Factory
-    /// </summary>
-    /// <param name="op"></param>
-    /// <param name="sf"></param>
-    /// <param name="service"></param>
-    /// <returns></returns>
+    /// <summary>Maps Opcenter <see cref="Operation"/> + optional <see cref="ShopFloorData"/> to an <see cref="OperationProgressViewModel"/>.</summary>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item><c>Process</c> is parsed from <c>OperationName</c> — not all factories follow this convention. TODO: switch to ActualResource table.</item>
+    /// <item><c>OpCode</c> falls back to <see cref="OperationCode.None"/> when <c>OperationNo</c> is not a defined enum value.</item>
+    /// <item><c>Value</c> defaults to 0 when <c>sf</c> is null; the first update will create the ShopFloorData row.</item>
+    /// <item><c>Measure</c> is <see cref="Measure.Percent"/> except for Running ops on KAL factory, which use <see cref="FactoryConfiguration.MeasureByFactory"/>.</item>
+    /// </list>
+    /// </remarks>
     public static OperationProgressViewModel Build(Operation op, ShopFloorData? sf, IDataService service)
     {
         var process = op.OperationName.Split(op.OperationDescription).First().Trim();
