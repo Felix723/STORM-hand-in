@@ -6,6 +6,6 @@ namespace Domain.Interfaces;
 /// </summary>
 public interface ITodo
 {
-    public string Todo { get; }
-    public bool Marked { get; }
+    public string Todo { get; set; } 
+    public bool Marked { get; set; }
 }

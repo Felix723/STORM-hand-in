@@ -75,12 +75,12 @@
             >
             <TreeView.DataTemplates>
                 <TreeDataTemplate 
-                    x:DataType="vmv:FilterFilterOptionViewModel"
+                    x:DataType="vmv:FilterOptionViewModel"
                     ItemsSource="{Binding Children}"
                     >
                     <CheckBox
                         IsChecked="{Binding Selected, Mode=OneWay}"
-                        Command="{Binding Path=ClickCommand}"
+                        Command="{Binding Path=SelectCommand}"
                         HorizontalContentAlignment="Stretch"
                         IsThreeState="True"
                         HorizontalAlignment="Stretch">

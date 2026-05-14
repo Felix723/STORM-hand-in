@@ -36,7 +36,7 @@ public partial class MainViewModel : ObservableObject
     // Unfiltered master list. Servees as the baseline for filtering
     private List<IOperation> _allOperations = [];
 
-    public ObservableCollection<FilterFilterOptionViewModel> FilterOptions { get; } = [];
+    public ObservableCollection<FilterOptionViewModel> FilterOptions { get; } = [];
     
     // Rebuilt by ApplyFilter(); 
     public ObservableCollection<OperationProgressViewModel> FilteredOperations { get; } = [];
@@ -88,18 +88,18 @@ public partial class MainViewModel : ObservableObject
         // Subscribe to the full sidebar tree so any Selected change triggers ApplyFilter.
         foreach (var item in sidebarItems)
         {
-            var node = (FilterFilterOptionViewModel) item;
+            var node = (FilterOptionViewModel) item;
             RegisterPropertyChanged(node);
             FilterOptions.Add(node);
         }
     }
 
     // Recursively subscribes to PropertyChanged on every node in the sidebar tree. 
-    private void RegisterPropertyChanged(FilterFilterOptionViewModel item)
+    private void RegisterPropertyChanged(FilterOptionViewModel item)
     {
         item.PropertyChanged += (_, _) => ApplyFilter();
         foreach (var child in item.Children)
-            RegisterPropertyChanged((FilterFilterOptionViewModel)child);
+            RegisterPropertyChanged((FilterOptionViewModel)child);
     }
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
@@ -159,12 +159,10 @@ public partial class MainViewModel : ObservableObject
     private void Dashboard()
     {
         ActiveView = ActiveView.Dashboard;
-        System.Diagnostics.Debug.WriteLine($"active view is now: ${ActiveView} and {LastWorkOrder}" );
     }
     [RelayCommand]
     private void Home()
     {
         ActiveView = ActiveView.Home;
-        System.Diagnostics.Debug.WriteLine($"active view is now: ${ActiveView}");
     }
 }

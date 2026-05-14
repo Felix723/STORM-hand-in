@@ -112,12 +112,12 @@ public class MockDatabaseService : IDataService
 
     public Task<List<IFilterOption>> GetSidebarData()
     {
-        static FilterFilterOptionViewModel MakeGroup(string title, IEnumerable<string> values) =>
+        static FilterOptionViewModel MakeGroup(string title, IEnumerable<string> values) =>
             new()
             {
                 Title = title,
                 Children = values
-                    .Select(v => (IFilterOption)new FilterFilterOptionViewModel { Title = v })
+                    .Select(v => (IFilterOption)new FilterOptionViewModel { Title = v })
                     .ToList()
             };
 

@@ -39,14 +39,14 @@ public static class VmFactoryBuilder
     /// <param name="parentTitle"></param>
     /// <param name="childrenTitles"></param>
     /// <returns>A single</returns>
-    public static FilterFilterOptionViewModel Build(string parentTitle, IEnumerable<string> childrenTitles)
+    public static FilterOptionViewModel Build(string parentTitle, IEnumerable<string> childrenTitles)
     {
-        return new FilterFilterOptionViewModel()
+        return new FilterOptionViewModel()
         {
 
             Title = parentTitle,
             Children = childrenTitles
-                .Select(v => (IFilterOption)new FilterFilterOptionViewModel { Title = v })
+                .Select(v => (IFilterOption)new FilterOptionViewModel { Title = v })
                 .ToList()
         };
     }

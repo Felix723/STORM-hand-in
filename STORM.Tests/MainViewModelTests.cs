@@ -1,4 +1,3 @@
-using Domain;
 using Infrastructure.Mock.Services;
 using Logic;
 
@@ -36,7 +35,7 @@ public class MainViewModelTests
         var workOrderFilter = vm.FilterOptions
             .First(f => f.Title == firstWorkOrder);
 
-        workOrderFilter.ClickCommand.Execute(null);
+        workOrderFilter.SelectCommand.Execute(null);
         await Task.Delay(50);
 
         Assert.Equal(3, vm.FilteredOperations.Count);

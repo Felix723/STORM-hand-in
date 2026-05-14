@@ -4,7 +4,7 @@ using Domain.Interfaces;
 
 namespace Logic.ViewModels;
 
-public partial class FilterFilterOptionViewModel : ObservableObject, IFilterOption
+public partial class FilterOptionViewModel : ObservableObject, IFilterOption
 {
     public string Title { get; set; }
     
@@ -13,7 +13,7 @@ public partial class FilterFilterOptionViewModel : ObservableObject, IFilterOpti
     [ObservableProperty] private bool? _selected = false;
     
     [RelayCommand]
-    public void Click()
+    public void Select()
     {
         Selected = !Selected;
         
