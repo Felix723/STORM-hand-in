@@ -28,9 +28,9 @@
         <DataGrid.Columns>
             <DataGridTextColumn Header="Work Order" Binding="{Binding WorkOrder}" Width="110" />
             <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="120"/>
-            <DataGridTextColumn Header="Operation" Binding="{Binding Operation}" Width="150" IsReadOnly="True" CanUserSort="False" />
+            <DataGridTextColumn Header="Operation" Binding="{Binding Operation.OpCode}" Width="150" IsReadOnly="True" CanUserSort="False" />
             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" IsReadOnly="True" CanUserSort="False"/>
-            <DataGridTextColumn Header="Progress" Binding="{Binding Progress}" Width="1*" CanUserSort="False"/>
+            <DataGridTextColumn Header="Progress" Binding="{Binding Value}" Width="1*" CanUserSort="False"/>
         </DataGrid.Columns>
     </DataGrid>
 </UserControl>
