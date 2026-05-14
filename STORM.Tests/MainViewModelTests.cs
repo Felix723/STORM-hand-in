@@ -34,7 +34,6 @@ public class MainViewModelTests
 
         // Simulate clicking the first work order filter node
         var workOrderFilter = vm.FilterOptions
-            .SelectMany(Flatten)
             .First(f => f.Title == firstWorkOrder);
 
         workOrderFilter.ClickCommand.Execute(null);
@@ -44,14 +43,4 @@ public class MainViewModelTests
         Assert.Equal(0, vm.FilteredOperations.Count % 3);
     }
 
-    private static IEnumerable<Domain.Implementations.FilterTreeItem> Flatten(
-        Domain.Interfaces.IFilterOption node)
-    {
-        if (node is Domain.Implementations.FilterTreeItem f)
-        {
-            yield return f;
-            foreach (var child in node.Children.SelectMany(Flatten))
-                yield return child;
-        }
-    }
 }

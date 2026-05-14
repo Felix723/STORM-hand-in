@@ -19,4 +19,20 @@
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003ATitleBar_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FLibrary_003FApplication_0020Support_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003F69c7762ccdd54730aaa3d8f966e44661108c00_003F23_003F86489be7_003FTitleBar_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AObservableCollection_00601_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FLibrary_003FApplication_0020Support_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003Fe9c96ba34661401e95de49999c3ecbcf10000_003F08_003F3d105763_003FObservableCollection_00601_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003ADataGridTextColumn_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FLibrary_003FApplication_0020Support_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003F8f4dabb6b81047d883ec3268fceaa90e59e00_003F30_003F0360021c_003FDataGridTextColumn_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
-	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003ALayoutable_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FLibrary_003FApplication_0020Support_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003F6d9d97d5682b40e9aac260c3a75ce1ea206e00_003F96_003F468563b6_003FLayoutable_002Ecs/@EntryIndexedValue">ForceIncluded</s:String></wpf:ResourceDictionary>
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003ALayoutable_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FLibrary_003FApplication_0020Support_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003F6d9d97d5682b40e9aac260c3a75ce1ea206e00_003F96_003F468563b6_003FLayoutable_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=36789a19_002Dd65d_002D41f9_002D94ab_002D9cf091288633/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="Value_WhenChangedAfterInit_CallsUpdateShopFloorData" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+  &lt;TestAncestor&gt;
+    &lt;TestId&gt;xUnit::31462E2A-AB41-4AEC-9BE0-223AFFB2A419::net8.0::STORM.Tests.OperationProgressViewModelTests.Value_WhenChangedAfterInit_CallsUpdateShopFloorData&lt;/TestId&gt;
+  &lt;/TestAncestor&gt;
+&lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3f1d772d_002De5ca_002D4e5a_002D814c_002D63bd0d300315/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="Value_WhenChangedAfterInit_CallsUpdateShopFloorData #2" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+  &lt;TestAncestor&gt;
+    &lt;TestId&gt;xUnit::31462E2A-AB41-4AEC-9BE0-223AFFB2A419::net8.0::STORM.Tests.OperationProgressViewModelTests.Value_WhenChangedAfterInit_CallsUpdateShopFloorData&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::31462E2A-AB41-4AEC-9BE0-223AFFB2A419::net8.0::STORM.Tests.OperationProgressViewModelTests.Value_OnInitialSet_DoesNotCallUpdateShopFloorData&lt;/TestId&gt;
+  &lt;/TestAncestor&gt;
+&lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=725690d4_002D38be_002D42ad_002D93ed_002D8f1e10d09900/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="Value_WhenChangedAfterInit_CallsUpdateShopFloorData #3" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+  &lt;TestAncestor&gt;
+    &lt;TestId&gt;xUnit::31462E2A-AB41-4AEC-9BE0-223AFFB2A419::net8.0::STORM.Tests.OperationProgressViewModelTests.Value_WhenChangedAfterInit_CallsUpdateShopFloorData&lt;/TestId&gt;
+  &lt;/TestAncestor&gt;
+&lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>

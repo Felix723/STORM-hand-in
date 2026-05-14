@@ -39,6 +39,7 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
 
     /// TODO: This should be set by the database
     public int MaxProgress => Measure.DefaultMaximum();
+    public int ProgressIncrement => Math.Max(1, MaxProgress / 10);
     
     // NOTE: Status is not reported to the db.
     public StatusCode Status => Progress switch // progress is an OperationMeasure to pattern match
@@ -53,6 +54,13 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
         Measure.Percent => $"{Value}/{MaxProgress}%",
         Measure.Piece   => $"{Value}/{MaxProgress} pcs",
         Measure.Meter   => $"{Value}/{MaxProgress} m",
+        _               => Value.ToString()
+    };
+    public string ProgressLabel => Measure switch
+    {
+        Measure.Percent => $"{Value}%",
+        Measure.Piece   => $"{Value}pcs",
+        Measure.Meter   => $"{Value}m",
         _               => Value.ToString()
     };
     

@@ -5,6 +5,7 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Desktop.Controls.OperationsTable"
              xmlns:vm="clr-namespace:Logic;assembly=STORM.Logic"
+             xmlns:model="clr-namespace:Domain;assembly=STORM.Domain"
              xmlns:local="clr-namespace:Desktop;assembly=STORM.Prototype"
              x:DataType="vm:MainViewModel"
              >
@@ -30,8 +31,30 @@
             <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="SizeToCells"/>
             <DataGridTextColumn Header="Operation" Binding="{Binding Operation.OpCode}" Width="150" IsReadOnly="True" CanUserSort="False" />
             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" IsReadOnly="True" CanUserSort="False"/>
-            <DataGridTextColumn Header="Progress" Binding="{Binding Value}" Width="100" CanUserSort="False" Foreground="Black" />
-            <DataGridTextColumn Header="Measure" Binding="{Binding Measure}" Width="*" CanUserSort="False"/>
+            <DataGridTemplateColumn Header="Progress" Width="*" CanUserSort="False">
+                <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Value}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Foreground="Black"/>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+                <DataGridTemplateColumn.CellEditingTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                            <NumericUpDown Grid.Column="0"
+                                           Value="{Binding Value}"
+                                           Minimum="0" Maximum="{Binding MaxProgress}"
+                                           Increment="{Binding ProgressIncrement}" FormatString="N0"
+                                           TextAlignment="Center"
+                                           HorizontalAlignment="Stretch" />
+                            <TextBlock Grid.Column="1" Text="{Binding Measure}"
+                                       VerticalAlignment="Center" Margin="6" />
+                        </Grid>
+                    </DataTemplate>
+                </DataGridTemplateColumn.CellEditingTemplate>
+            </DataGridTemplateColumn>
         </DataGrid.Columns>
     </DataGrid>
 </UserControl>
