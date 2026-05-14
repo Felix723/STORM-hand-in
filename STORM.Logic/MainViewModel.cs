@@ -55,15 +55,17 @@ public partial class MainViewModel : ObservableObject
     public bool showTeardownTodos => FirstThreeItems != null && FirstThreeItems.Last().Status != StatusCode.Finished;
     
     private readonly IDataService _service;
+    public Task InitAsync; // To await in testing, can be discarded in
 
     public MainViewModel(IDataService service)
     {
         _service = service;
-        LoadDataAsync(); //TODO: consider how data is loaded throughout the app's life time. Currently only loads once during boot up.
+        InitAsync = LoadDataAsync(); //TODO: consider how data is loaded throughout the app's life time. Currently only loads once during boot up.
+        // await LoadDataAsync()
     }
 
 
-    private async void LoadDataAsync()
+    private async Task LoadDataAsync() // private async void Load
     {
         _allOperations.Clear();
         FilteredOperations.Clear();

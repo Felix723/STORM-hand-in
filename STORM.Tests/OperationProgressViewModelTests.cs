@@ -64,6 +64,7 @@ public class OperationProgressViewModelTests
     [InlineData("Carcass")]
     [InlineData("Setup")]
     [InlineData("Pending")]
+    // 
     public void ToString_ContainsSidebarFilterTitle(string sidebarTitle)
     {
         var vm = new OperationProgressViewModel(_service)

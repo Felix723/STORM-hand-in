@@ -31,10 +31,10 @@
             <DataGridTextColumn Header="Process" Binding="{Binding Process}" Width="SizeToCells"/>
             <DataGridTextColumn Header="Operation" Binding="{Binding Operation.OpCode}" Width="150" IsReadOnly="True" CanUserSort="False" />
             <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="100" IsReadOnly="True" CanUserSort="False"/>
-            <DataGridTemplateColumn Header="Progress" Width="*" CanUserSort="False">
+            <DataGridTemplateColumn Header="Progress" Width="250" CanUserSort="False">
                 <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Value}"
+                        <TextBlock Text="{Binding ValueLabel}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"
                                    Foreground="Black"/>

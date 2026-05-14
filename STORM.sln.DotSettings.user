@@ -33,6 +33,8 @@
     &lt;TestId&gt;xUnit::31462E2A-AB41-4AEC-9BE0-223AFFB2A419::net8.0::STORM.Tests.MainViewModelTests.MainViewModel_FilterByWorkOrder_KeepsAllThreeProcessRows&lt;/TestId&gt;
     &lt;TestId&gt;xUnit::31462E2A-AB41-4AEC-9BE0-223AFFB2A419::net8.0::STORM.Tests.FilterOptionViewModelTests.UpdateStateFromChildren_WhenOneChildSelected_ParentIsIndeterminate&lt;/TestId&gt;
     &lt;TestId&gt;xUnit::31462E2A-AB41-4AEC-9BE0-223AFFB2A419::net8.0::STORM.Tests.FilterOptionViewModelTests&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::31462E2A-AB41-4AEC-9BE0-223AFFB2A419::net8.0::STORM.Tests.MainViewModelTests.SearchText_FiltersOperations_CaseInsensitive&lt;/TestId&gt;
+    &lt;TestId&gt;xUnit::31462E2A-AB41-4AEC-9BE0-223AFFB2A419::net8.0::STORM.Tests.MainViewModelTests&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=725690d4_002D38be_002D42ad_002D93ed_002D8f1e10d09900/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="Value_WhenChangedAfterInit_CallsUpdateShopFloorData #3" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;

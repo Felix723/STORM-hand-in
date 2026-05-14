@@ -56,6 +56,13 @@ public partial class OperationProgressViewModel : ObservableObject, IOperation
         Measure.Meter   => $"{Value}/{MaxProgress} m",
         _               => Value.ToString()
     };
+    public string ValueLabel => Measure switch
+    {
+        Measure.Percent => $"{Value} %",
+        Measure.Piece   => $"{Value} pcs",
+        Measure.Meter   => $"{Value} m",
+        _               => Value.ToString()
+    };
     
     // To use for filtereing in mainviewmodel
     public override string ToString() => WorkOrder + Process + Factory + Operation.OpCode + Status + Value;
