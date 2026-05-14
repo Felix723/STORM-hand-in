@@ -1,16 +1,18 @@
-# <Title> STORM/Udvikling af et system til driftsregistrering og planlægning i olierørsproduktion
+# STORM — Setup/Teardown Operations Reporting Manager
 
-To install dependencies:
+Shopfloor application for manually reporting Setup and Teardown progress against active work orders.
 
-```bash
-dotnet restore
-```
+## Run
 
-## Project structure
+    dotnet run --project Desktop
+    dotnet run --project Windows
 
+## Structure
 
+Desktop and Windows share Logic (ViewModels) and Domain (interfaces, enums, models).
+They differ only in their IDataService binding:
 
-
-
+1. Windows uses Infrastructure.Windows — DatabaseService against the Opcenter test database
+2. Desktop uses Infrastructure.Mock — MockDatabaseService with in-memory data
 
 
