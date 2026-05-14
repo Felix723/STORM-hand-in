@@ -37,8 +37,50 @@ public class OperationProgressViewModelTests
     }
 
     [Fact]
-    public void Value_AfterTodoCompleted_CallsUpdateShopFloorData()
+    public void Value_AfterUpdateProgressClick_IsAdditive()
     {
-        var
+        var operationVm = new OperationProgressViewModel(_service);
+
+        var before = operationVm.Value;
+        operationVm.UpdateProgressClickCommand.Execute(null);
+        
+        Assert.Equal(before, operationVm.Value);
+
+        var todo1 = Substitute.For<ITodo>();
+        todo1.Todo = "todo1";
+        todo1.Marked = true;
+        operationVm.Operation.OperationsTodos.Add(todo1);
+        operationVm.Operation.OperationsTodos.Add(Substitute.For<ITodo>());
+        operationVm.Operation.OperationsTodos.Add(Substitute.For<ITodo>());
+        operationVm.Operation.OperationsTodos.Add(Substitute.For<ITodo>());
+        
+        operationVm.UpdateProgressClickCommand.Execute(null);
+        Assert.True(operationVm.Value > before);
+        
+    }
+
+    [Theory]
+    [InlineData("KAL")]     
+    [InlineData("Carcass")]
+    [InlineData("Setup")]
+    [InlineData("Pending")]
+    public void ToString_ContainsSidebarFilterTitle(string sidebarTitle)
+    {
+        var vm = new OperationProgressViewModel(_service)
+        {
+            Factory = "KAL",
+            Process = "Carcass",
+            Operation = new OperationTask { OpCode = OperationCode.Setup },
+        };
+
+        Assert.Contains(sidebarTitle, vm.ToString(), StringComparison.CurrentCultureIgnoreCase);
+    }
+
+    [Fact]
+    public void ToString_DoesNotContainMachine()
+    {
+        var vm = new OperationProgressViewModel(_service) { Machine = "Carcass-01" };
+
+        Assert.DoesNotContain("Carcass-01", vm.ToString());
     }
 }

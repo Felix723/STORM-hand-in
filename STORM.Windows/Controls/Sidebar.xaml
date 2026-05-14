@@ -47,7 +47,7 @@
             >
             <TreeView.Resources>
                 <HierarchicalDataTemplate
-                    DataType="{x:Type vmv:FilterFilterOptionViewModel}"
+                    DataType="{x:Type vmv:FilterOptionViewModel}"
                     ItemsSource="{Binding Children}">
                     <CheckBox
                         IsChecked="{Binding Selected, Mode=OneWay}"
