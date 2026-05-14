@@ -3,7 +3,7 @@ using Domain.Interfaces;
 using Logic.ViewModels;
 using Opcenter.Database.Models;
 
-namespace Infrastructure.Windows.Utils;
+namespace STORM.Infrastructure.Windows.Utils;
 
 public static class VmFactoryBuilder
 {

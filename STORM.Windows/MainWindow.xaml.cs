@@ -2,7 +2,7 @@
 using Logic;
 
 
-namespace Windows
+namespace STORM.Windows
 {
     public partial class MainWindow : Window
     {

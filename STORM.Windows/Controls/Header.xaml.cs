@@ -1,6 +1,6 @@
 ﻿using System.Windows.Controls;
 
-namespace Windows.Controls
+namespace STORM.Windows.Controls
 {
     /// <summary>
     /// Interaction logic for UserControl1.xaml

@@ -1,6 +1,6 @@
 ﻿using System.Windows.Controls;
 
-namespace Windows.Controls
+namespace STORM.Windows.Controls
 {
     public partial class OperationsTable : UserControl
     {

@@ -1,11 +1,11 @@
 ﻿using System.Windows;
 using Logic;
 using Domain.Interfaces;
-//using Infrastructure.Windows.Services;
+//using Infrastructure.STORM.Windows.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Infrastructure.Mock.Services;
 
-namespace Windows
+namespace STORM.Windows
 {
     /// <summary>
     /// Interaction logic for App.xaml

@@ -1,11 +1,11 @@
 using Domain;
 using Domain.Interfaces;
-using Infrastructure.Windows.Utils;
 using Microsoft.EntityFrameworkCore;
 using Opcenter.Database;
 using Opcenter.Database.Models;
+using STORM.Infrastructure.Windows.Utils;
 
-namespace Infrastructure.Windows.Services;
+namespace STORM.Infrastructure.Windows.Services;
 
 /// <summary>
 /// A data access wrapper around the Opcenter MasterDb
@@ -96,7 +96,7 @@ public sealed class DatabaseService : IDataService
 
     /// <summary>
     /// Uses the Operations table and the ShopFloorData table to build ViewModels
-    /// for the @Infrastructure.Windows and STORM.Prototype data grids
+    /// for the @Infrastructure.STORM.Windows and STORM.Prototype data grids
     /// </summary>
     /// <returns>Returns STORM related active work orders, expecting 3 Operations (Setup/Running/Teardown) for each work order.
     /// </returns>

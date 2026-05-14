@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace Windows.Controls
+namespace STORM.Windows.Controls
 {
     /// <summary>
     /// Interaction logic for Dashboard.xaml
