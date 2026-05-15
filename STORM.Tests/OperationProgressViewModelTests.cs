@@ -84,4 +84,16 @@ public class OperationProgressViewModelTests
 
         Assert.DoesNotContain("Carcass-01", vm.ToString());
     }
+
+    [Fact]
+    public void Failing_UpdataShopFloor_IsUnhandled()
+    {
+        var operationVm = new OperationProgressViewModel(_service)
+        {
+            Value = 1
+        };
+        _service.UpdateShopFloorData(operationVm).Returns(Task.FromException(new Exception("db fail")));
+        operationVm.Value = 50;  // second set: triggers UpdateShopFloorData
+        
+    }
 }
