@@ -1,12 +1,12 @@
 # STORM — Setup/Teardown Operations Reporting Manager
 
-Shopfloor application for manually reporting Setup and Teardown progress against active work orders.
+Desktop application for manually reporting Setup and Teardown progress against active work orders.
 
 ## Run
-
+```bash
     dotnet run --project Desktop
     dotnet run --project Windows
-
+```
 ## Structure
 
 Desktop and Windows share Logic (ViewModels) and Domain (interfaces, enums, models).
